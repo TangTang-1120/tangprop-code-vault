@@ -217,6 +217,34 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .empty-card .big{font-size:40px;opacity:.5}
 .empty-card strong{font-size:16px;color:var(--ink-2)}
 
+/* ---------- 管理列表 ---------- */
+.manage-list{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;padding-right:4px}
+.manage-item{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;background:var(--bg);
+  transition:opacity .2s,background .2s;
+}
+.manage-item.is-hidden{opacity:.5;background:var(--bg-soft)}
+.manage-item .mi-info{flex:1;min-width:0}
+.manage-item .mi-title{
+  font-size:13.5px;font-weight:600;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.manage-item.is-hidden .mi-title{text-decoration:line-through;color:var(--ink-3)}
+.manage-item .mi-meta{font-size:11px;color:var(--ink-3);margin-top:3px}
+.manage-item .mi-badge{
+  font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;
+  background:var(--bg-soft);color:var(--ink-3);margin-left:6px;
+}
+.manage-item.is-hidden .mi-badge{background:#fdeaea;color:var(--danger)}
+.manage-item .mi-btn{
+  flex:none;font-size:12px;font-weight:500;padding:7px 12px;border-radius:8px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+  transition:all .15s;white-space:nowrap;
+}
+.manage-item .mi-btn:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+.manage-item .mi-btn.danger:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+.manage-empty{text-align:center;padding:40px 20px;color:var(--ink-3);font-size:13px}
 /* ---------- 弹窗 ---------- */
 .overlay{
   position:fixed;inset:0;z-index:100;
@@ -379,6 +407,10 @@ footer{
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       导入
     </button>
+    <button class="btn btn-ghost owner-only" id="btnManage" title="管理全部模板：隐藏 / 删除">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      管理列表
+    </button>
     <button class="btn btn-primary owner-only" id="btnAdd">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       添加模板
@@ -506,6 +538,24 @@ footer{
   </div>
 </div>
 
+<!-- 管理列表弹窗 -->
+<div class="overlay" id="manageOverlay">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2>管理全部模板 <span style="font-size:12px;font-weight:400;color:var(--ink-3);margin-left:6px" id="manageCount"></span></h2>
+      <button class="modal-close" data-close="manageOverlay">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="manage-list" id="manageList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close="manageOverlay">关闭</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"><span class="dot"></span><span id="toastMsg"></span></div>
 
 <!-- 管理员口令弹窗 -->
@@ -545,7 +595,7 @@ const STORAGE_KEY = "codevault_v1";
 const CAT_KEY = "codevault_cats_v1";
 
 /* ---------- 预置种子模板（首次访问自动注入一次，删除后不复活） ---------- */
-const SEED_KEY = "codevault_seeded_v7";
+const SEED_KEY = "codevault_seeded_v8";
 const SEED_TEMPLATES = [
   {
     id: "seed-prompt-code-box-20261201",
@@ -663,8 +713,9 @@ function hlCodePreview(code, language){
 
 /* ---------- 渲染 ---------- */
 function renderFilters(){
-  const counts = { "全部": templates.length };
-  templates.forEach(t=>{
+  const visible = templates.filter(t=>!t.hidden);
+  const counts = { "全部": visible.length };
+  visible.forEach(t=>{
     const c = t.category || "其他";
     counts[c] = (counts[c]||0) + 1;
   });
@@ -689,7 +740,7 @@ function render(){
   const grid = document.getElementById("grid");
   const kw = document.getElementById("searchInput").value.trim().toLowerCase();
 
-  let list = templates.filter(t=> activeCat==="全部" || t.category===activeCat);
+  let list = templates.filter(t=> !t.hidden && (activeCat==="全部" || t.category===activeCat));
   if(kw){
     list = list.filter(t=>
       (t.title||"").toLowerCase().includes(kw) ||
@@ -700,8 +751,10 @@ function render(){
 
   grid.innerHTML = "";
 
-  if(templates.length === 0){
-    grid.appendChild(makeEmptyState());
+  const visibleCount = templates.filter(t=>!t.hidden).length;
+  if(visibleCount === 0){
+    if(isOwner) grid.appendChild(makeEmptyState());
+    else grid.appendChild(makeEmptyState());
     return;
   }
 
@@ -712,7 +765,7 @@ function render(){
   // 末尾追加「添加模板」占位卡（仅管理员可见）
   if(isOwner) grid.appendChild(makePlaceholder());
 
-  if(list.length===0 && templates.length>0){
+  if(list.length===0 && visibleCount>0){
     const tip = document.createElement("div");
     tip.className = "empty-card";
     tip.style.gridColumn = "1/-1";
@@ -785,8 +838,8 @@ function makePlaceholder(){
     <div class="plus">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </div>
-    <strong>添加一个模板位</strong>
-    <span style="font-size:12.5px">粘贴代码，存为可复用的模板卡片</span>`;
+    <strong>新建模板</strong>
+    <span style="font-size:12.5px">上传封面、填写标题、粘贴代码</span>`;
   el.addEventListener("click", ()=>openForm(null));
   return el;
 }
@@ -939,6 +992,51 @@ function openForm(id){
   openOverlay("formOverlay");
   setTimeout(()=>document.getElementById(t?"fCode":"fTitle").focus(), 100);
 }
+/* ---------- 管理列表：隐藏 / 删除 ---------- */
+function renderManageList(){
+  const box = document.getElementById("manageList");
+  document.getElementById("manageCount").textContent = `共 ${templates.length} 个，隐藏 ${templates.filter(t=>t.hidden).length} 个`;
+  if(!templates.length){
+    box.innerHTML = `<div class="manage-empty">还没有模板。点上方「添加模板」或网格里的「新建模板」创建。</div>`;
+    return;
+  }
+  box.innerHTML = templates.map(t=>`
+    <div class="manage-item ${t.hidden?"is-hidden":""}">
+      <div class="mi-info">
+        <div class="mi-title">${esc(t.title)}${t.hidden?'<span class="mi-badge">已隐藏</span>':""}</div>
+        <div class="mi-meta">${esc(t.category||"其他")} · ${esc(t.language||"代码")} · ${new Date(t.updatedAt||t.createdAt||Date.now()).toLocaleDateString("zh-CN")}</div>
+      </div>
+      <button class="mi-btn" data-act="toggle" data-id="${esc(t.id)}">${t.hidden?"显示":"隐藏"}</button>
+      <button class="mi-btn danger" data-act="delete" data-id="${esc(t.id)}">删除</button>
+    </div>`).join("");
+
+  box.querySelectorAll("button[data-act]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.dataset.id;
+      const t = templates.find(x=>x.id===id);
+      if(!t) return;
+      if(btn.dataset.act === "toggle"){
+        t.hidden = !t.hidden;
+        t.updatedAt = Date.now();
+        save(); render(); renderManageList();
+        toast(t.hidden ? `已隐藏「${t.title}」，访客不可见` : `已显示「${t.title}」`);
+      }else if(btn.dataset.act === "delete"){
+        if(confirm(`确定删除模板「${t.title}」吗？此操作不可撤销。`)){
+          templates = templates.filter(x=>x.id!==id);
+          save(); render(); renderManageList();
+          toast("已删除模板");
+        }
+      }
+    });
+  });
+}
+
+document.getElementById("btnManage").addEventListener("click", ()=>{
+  if(!isOwner){ toast("请先解锁管理模式", true); return; }
+  renderManageList();
+  openOverlay("manageOverlay");
+});
+
 document.getElementById("btnAdd").addEventListener("click", ()=>openForm(null));
 document.getElementById("btnSave").addEventListener("click", ()=>{
   if(!isOwner) return;
