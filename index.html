@@ -501,16 +501,16 @@ const STORAGE_KEY = "codevault_v1";
 const CAT_KEY = "codevault_cats_v1";
 
 /* ---------- 预置种子模板（首次访问自动注入一次，删除后不复活） ---------- */
-const SEED_KEY = "codevault_seeded_v2";
+const SEED_KEY = "codevault_seeded_v3";
 const SEED_TEMPLATES = [
   {
     id: "seed-prompt-code-box-20261201",
-    title: "Particle Image 提示词代码框",
-    category: "组件",
-    language: "HTML",
-    desc: "今天做的视频弹出代码框：暗色玻璃拟态 + macOS 窗口点 + 语法高亮，内含 Particle Image 安装提示词（bash / tsx 代码块与文档链接）。保存为 .html 直接打开即可复用。",
-    thumb: "assets/prompt-codebox-result.jpg",
-    code: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<style>\n  * { margin:0; padding:0; box-sizing:border-box; }\n  html,body { background:transparent; }\n  .card{\n    width:1120px;\n    background:rgba(18,18,20,0.92);\n    border:1px solid rgba(255,255,255,0.14);\n    border-radius:28px;\n    padding:48px 52px 46px;\n    box-shadow:0 30px 90px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06);\n    font-family:-apple-system,\"SF Pro Text\",\"Helvetica Neue\",Arial,sans-serif;\n  }\n  .topbar{ display:flex; align-items:center; gap:14px; margin-bottom:34px; }\n  .dot{ width:16px; height:16px; border-radius:50%; }\n  .d1{ background:#ff5f57; } .d2{ background:#febc2e; } .d3{ background:#28c840; }\n  .title{ margin-left:10px; color:#8b8b93; font-size:24px; letter-spacing:.3px; }\n  .badge{\n    margin-left:auto; font-size:20px; color:#c9a227; background:rgba(201,162,39,0.12);\n    border:1px solid rgba(201,162,39,0.3); padding:8px 18px; border-radius:999px; letter-spacing:1px;\n  }\n  .intro{ color:#ededf0; font-size:34px; line-height:1.5; margin-bottom:34px; letter-spacing:.2px; }\n  .intro b{ color:#fff; font-weight:600; }\n  .codeblock{\n    background:#0b0b0d; border:1px solid rgba(255,255,255,0.08); border-radius:18px;\n    padding:30px 34px; margin-bottom:26px; position:relative;\n  }\n  .lang{\n    position:absolute; top:18px; right:26px; font-size:19px; color:#6f6f78;\n    font-family:\"SFMono-Regular\",Menlo,monospace; letter-spacing:1px;\n  }\n  .code{\n    font-family:\"SFMono-Regular\",Menlo,\"Courier New\",monospace;\n    font-size:31px; line-height:1.45; white-space:nowrap;\n  }\n  .code.bash{ font-size:25px; }\n  .c-cmd{ color:#e6e6ea; }\n  .c-pkg{ color:#7fd1ae; }\n  .c-tag{ color:#c58af9; }\n  .c-comp{ color:#8ab4f8; }\n  .c-punc{ color:#9aa0a6; }\n  .c-str{ color:#f2b784; }\n  .docs{ margin-top:8px; display:flex; align-items:center; gap:14px; }\n  .docs .lb{ color:#9a9aa2; font-size:26px; }\n  .docs .url{ color:#8ab4f8; font-size:27px; font-family:\"SFMono-Regular\",Menlo,monospace; }\n  .linkicon{ width:26px; height:26px; opacity:.8; }\n</style>\n</head>\n<body>\n  <div class=\"card\" id=\"card\">\n    <div class=\"topbar\">\n      <div class=\"dot d1\"></div><div class=\"dot d2\"></div><div class=\"dot d3\"></div>\n      <div class=\"title\">prompt.md</div>\n      <div class=\"badge\">PROMPT</div>\n    </div>\n    <div class=\"intro\"><b>Install the Particle Image component</b> and use it with the exact configuration below.</div>\n\n    <div class=\"codeblock\">\n      <div class=\"lang\">bash</div>\n      <div class=\"code bash\"><span class=\"c-cmd\">npx </span><span class=\"c-pkg\">shadcn@latest</span><span class=\"c-cmd\"> add </span><span class=\"c-str\">@reactbits-starter/particle-image-tw</span></div>\n    </div>\n\n    <div class=\"codeblock\">\n      <div class=\"lang\">tsx</div>\n      <div class=\"code\"><span class=\"c-punc\">&lt;</span><span class=\"c-comp\">C</span><span class=\"c-punc\"> /&gt;</span></div>\n    </div>\n\n    <div class=\"docs\">\n      <span class=\"lb\">Docs:</span>\n      <span class=\"url\">https://pro.reactbits.dev/docs/components/particle-image</span>\n    </div>\n  </div>\n</body>\n</html>\n",
+    title: "Particle Image 安装提示词",
+    category: "工具函数",
+    language: "Markdown",
+    desc: "安装 Particle Image 组件并按配置使用的提示词原文，含 bash 安装命令、tsx 用法与官方文档链接，可直接复制。",
+    code: "Install the Particle Image component and use it with the exact configuration below.\n\n```bash\nnpx shadcn@latest add @reactbits-starter/particle-image-tw\n```\n\n```tsx\n<C />\n```\n\nDocs: https://pro.reactbits.dev/docs/components/particle-image",
+    thumb: "assets/prompt-code-result.jpg",
     createdAt: 1796098410000,
     updatedAt: 1796098410000
   }
@@ -554,10 +554,12 @@ function seedTemplates(){
       const exist = templates.find(t => t.id === s.id);
       if(!exist){ templates.unshift({...s}); changed = true; }
       else{
-        // 老用户已存过该模板：补齐新增字段（如效果预览图），不覆盖用户改过的正文
-        const patch = {};
-        if(s.thumb && !exist.thumb) patch.thumb = s.thumb;
-        if(Object.keys(patch).length){ Object.assign(exist, patch); changed = true; }
+        // 老用户已存过该模板：把内容更新为最新版（去掉旧的弹窗代码版本）
+        Object.assign(exist, {
+          title:s.title, category:s.category, language:s.language,
+          desc:s.desc, code:s.code, thumb:s.thumb, updatedAt:s.updatedAt
+        });
+        changed = true;
       }
     });
     localStorage.setItem(SEED_KEY, "1");
