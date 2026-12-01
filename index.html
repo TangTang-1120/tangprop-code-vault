@@ -672,7 +672,7 @@ const STORAGE_KEY = "codevault_v1";
 const CAT_KEY = "codevault_cats_v1";
 
 /* ---------- 预置种子模板（首次访问自动注入一次，删除后不复活） ---------- */
-const SEED_KEY = "codevault_seeded_v16";
+const SEED_KEY = "codevault_seeded_v17";
 const SEED_TEMPLATES = [
   {
     id: "seed-prompt-code-box-20261201",
@@ -1052,6 +1052,8 @@ function applyTheme(dark, save){
   if(label) label.textContent = dark ? "浅色" : "深色";
   const link = document.getElementById("hlTheme");
   if(link) link.href = dark ? hlDark : hlLight;
+  const logo = document.querySelector(".brand-logo");
+  if(logo) logo.src = dark ? "assets/tangprop-logo-dark.png" : "assets/tangprop-logo.png";
   if(save) localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
 }
 
