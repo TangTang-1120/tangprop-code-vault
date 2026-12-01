@@ -256,6 +256,32 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .field input:focus,.field select:focus,.field textarea:focus{
   border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:#fff;
 }
+/* 封面上传 */
+.thumb-upload{display:flex;gap:14px;align-items:flex-start}
+.thumb-preview{
+  width:220px;height:110px;flex:none;border-radius:10px;overflow:hidden;
+  background:#16181d;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-3);font-size:12px;text-align:center;line-height:1.5;
+}
+.thumb-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-ctrl{flex:1;min-width:0}
+.thumb-ctrl input[type=file]{
+  width:100%;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;
+  font-size:12.5px;background:var(--bg);color:var(--ink-2);cursor:pointer;
+}
+.thumb-ctrl input[type=file]:hover{border-color:var(--accent);background:var(--accent-soft)}
+.thumb-hint{font-size:11.5px;color:var(--ink-3);margin-top:8px;line-height:1.6}
+.thumb-remove{
+  margin-top:8px;font-size:12px;color:var(--danger);
+  border:1px solid var(--danger-soft);background:var(--danger-soft);
+  padding:5px 11px;border-radius:8px;display:none;
+}
+.thumb-remove.show{display:inline-block}
+@media(max-width:640px){
+  .thumb-upload{flex-direction:column}
+  .thumb-preview{width:100%;height:130px}
+}
 .modal-foot{
   display:flex;justify-content:flex-end;gap:10px;
   padding:16px 26px 22px;
@@ -416,6 +442,19 @@ footer{
       </div>
       <div class="form-row single">
         <div class="field">
+          <label>封面图（可选，选视频截图或任意图片）</label>
+          <div class="thumb-upload">
+            <div class="thumb-preview" id="thumbPreview">暂无封面</div>
+            <div class="thumb-ctrl">
+              <input type="file" id="fThumb" accept="image/*">
+              <div class="thumb-hint">自动压缩为 1440×720 存到浏览器本地；不传则卡片显示代码。</div>
+              <button type="button" class="thumb-remove" id="btnRemoveThumb">移除封面</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
           <label>描述</label>
           <input id="fDesc" type="text" placeholder="一句话说明这个模板的用途">
         </div>
@@ -506,7 +545,7 @@ const STORAGE_KEY = "codevault_v1";
 const CAT_KEY = "codevault_cats_v1";
 
 /* ---------- 预置种子模板（首次访问自动注入一次，删除后不复活） ---------- */
-const SEED_KEY = "codevault_seeded_v6";
+const SEED_KEY = "codevault_seeded_v7";
 const SEED_TEMPLATES = [
   {
     id: "seed-prompt-code-box-20261201",
@@ -822,6 +861,66 @@ function fillCategorySelect(selected){
   sel.innerHTML = categories.map(c=>
     `<option ${c===selected?"selected":""}>${esc(c)}</option>`).join("");
 }
+/* ---------- 封面上传：选图 → 压缩为 1440×720 dataURL ---------- */
+let pendingThumb = "";   // 当前待保存的封面（dataURL 或原有路径）
+
+function renderThumbPreview(){
+  const box = document.getElementById("thumbPreview");
+  const rm  = document.getElementById("btnRemoveThumb");
+  if(pendingThumb){
+    box.innerHTML = `<img src="${esc(pendingThumb)}" alt="封面预览">`;
+    rm.classList.add("show");
+  }else{
+    box.textContent = "暂无封面";
+    rm.classList.remove("show");
+  }
+}
+
+document.getElementById("fThumb").addEventListener("change", e=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith("image/")){ toast("请选择图片文件", true); return; }
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    const img = new Image();
+    img.onload = ()=>{
+      try{
+        // 统一裁成 2:1 并缩到 1440×720
+        const TW = 1440, TH = 720;
+        const canvas = document.createElement("canvas");
+        canvas.width = TW; canvas.height = TH;
+        const ctx = canvas.getContext("2d");
+        const srcRatio = img.width / img.height;
+        const dstRatio = TW / TH;
+        let sw, sh, sx, sy;
+        if(srcRatio > dstRatio){
+          sh = img.height; sw = sh * dstRatio;
+          sx = (img.width - sw) / 2; sy = 0;
+        }else{
+          sw = img.width; sh = sw / dstRatio;
+          sx = 0; sy = (img.height - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, TW, TH);
+        pendingThumb = canvas.toDataURL("image/jpeg", 0.82);
+        renderThumbPreview();
+        toast("封面已就绪，保存模板后生效");
+      }catch(err){
+        toast("图片处理失败：" + err.message, true);
+      }
+    };
+    img.onerror = ()=>toast("图片读取失败", true);
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("btnRemoveThumb").addEventListener("click", ()=>{
+  pendingThumb = "";
+  document.getElementById("fThumb").value = "";
+  renderThumbPreview();
+  toast("已移除封面");
+});
+
 function openForm(id){
   if(!isOwner){ toast("访客模式只能查看和复制，解锁后才能修改", true); return; }
   editingId = id || null;
@@ -834,6 +933,9 @@ function openForm(id){
   document.getElementById("fNewCategory").value = "";
   document.getElementById("fDesc").value = t ? (t.desc||"") : "";
   document.getElementById("fCode").value = t ? (t.code||"") : "";
+  document.getElementById("fThumb").value = "";
+  pendingThumb = t ? (t.thumb||"") : "";
+  renderThumbPreview();
   openOverlay("formOverlay");
   setTimeout(()=>document.getElementById(t?"fCode":"fTitle").focus(), 100);
 }
@@ -855,11 +957,11 @@ document.getElementById("btnSave").addEventListener("click", ()=>{
 
   if(editingId){
     const t = templates.find(x=>x.id===editingId);
-    if(t){ Object.assign(t, {title, category, language, desc, code, updatedAt:Date.now()}); }
+    if(t){ Object.assign(t, {title, category, language, desc, code, thumb:pendingThumb||undefined, updatedAt:Date.now()}); }
     toast("模板已更新");
   }else{
     templates.unshift({ id:uid(), title, category, language, desc, code,
-      createdAt:Date.now(), updatedAt:Date.now() });
+      thumb:pendingThumb||undefined, createdAt:Date.now(), updatedAt:Date.now() });
     toast("模板已保存");
   }
   save();
