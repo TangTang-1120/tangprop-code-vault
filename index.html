@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TangProp · 代码模板库</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/xml.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/css.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/javascript.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/typescript.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/sql.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/bash.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/json.min.js"></script>
+<style>
+:root{
+  --bg:#f7f8fa;
+  --bg-soft:#eef0f4;
+  --card:#ffffff;
+  --ink:#17181c;
+  --ink-2:#5b6270;
+  --ink-3:#9aa1ad;
+  --line:#e5e8ee;
+  --accent:#52B6FB;
+  --accent-soft:#e6f4fe;
+  --accent-ink:#0e79c4;
+  --accent-hover:#2fa4f0;
+  --danger:#d64545;
+  --danger-soft:#fdeaea;
+  --ok:#1a9e6c;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(23,24,28,.04),0 8px 24px rgba(23,24,28,.06);
+  --shadow-lg:0 4px 12px rgba(23,24,28,.08),0 24px 60px rgba(23,24,28,.14);
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;color:var(--ink)}
+::selection{background:var(--accent-soft);color:var(--accent-ink)}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 32px;
+  background:rgba(247,248,250,.82);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}
+.brand-logo{
+  display:block;height:30px;width:auto;
+  object-fit:contain;object-position:left center;
+  transition:transform .2s ease;
+}
+.brand:hover .brand-logo{transform:translateY(-1px)}
+.brand-sub{
+  padding-left:14px;border-left:1px solid var(--line);
+  font-size:13.5px;font-weight:500;color:var(--ink-3);letter-spacing:.5px;
+  white-space:nowrap;
+}
+.topbar-actions{display:flex;gap:10px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 16px;border-radius:10px;font-size:13.5px;font-weight:600;
+  transition:all .18s ease;
+}
+.btn svg{width:15px;height:15px}
+.btn-ghost{color:var(--ink-2)}
+.btn-ghost:hover{background:var(--bg-soft);color:var(--ink)}
+.btn-primary{
+  background:var(--accent);color:#fff;
+  box-shadow:0 2px 8px rgba(82,182,251,.4);
+}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px);box-shadow:0 4px 14px rgba(82,182,251,.45)}
+.btn-outline{border:1px solid var(--line);color:var(--ink-2);background:var(--card)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+
+/* ---------- Hero ---------- */
+.hero{max-width:1200px;margin:0 auto;padding:72px 32px 28px;text-align:center}
+.hero h1{font-size:44px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(120deg,#52b6fb,#2f9bee 55%,#5b7bf0);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero h1 .sep{color:var(--ink-3);font-weight:300;margin:0 2px}
+.hero p{margin-top:14px;font-size:16px;color:var(--ink-2);max-width:520px;margin-left:auto;margin-right:auto;line-height:1.7}
+.search-wrap{max-width:560px;margin:32px auto 0;position:relative}
+.search-wrap svg{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;color:var(--ink-3);pointer-events:none;
+}
+#searchInput{
+  width:100%;padding:14px 18px 14px 46px;
+  border:1px solid var(--line);border-radius:14px;
+  background:var(--card);font-size:15px;outline:none;
+  box-shadow:var(--shadow);transition:border .18s,box-shadow .18s;
+}
+#searchInput:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+#searchInput::placeholder{color:var(--ink-3)}
+
+/* ---------- 筛选 ---------- */
+.filters{
+  max-width:1200px;margin:8px auto 0;padding:0 32px;
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+}
+.chip{
+  padding:7px 15px;border-radius:999px;font-size:13px;font-weight:500;
+  color:var(--ink-2);background:var(--card);border:1px solid var(--line);
+  transition:all .15s ease;white-space:nowrap;
+}
+.chip .n{color:var(--ink-3);margin-left:5px;font-size:12px}
+.chip:hover{border-color:var(--accent);color:var(--accent-ink)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(82,182,251,.35)}
+.chip.active .n{color:rgba(255,255,255,.75)}
+
+/* ---------- 网格 ---------- */
+.grid{
+  max-width:1200px;margin:36px auto 80px;padding:0 32px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px;
+}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .2s ease,box-shadow .2s ease;
+  animation:cardIn .35s ease both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.card-code{
+  margin:0;height:150px;overflow:hidden;position:relative;
+  background:#16181d;cursor:pointer;
+}
+.card-code::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(22,24,29,0) 40%,rgba(22,24,29,.92));
+  pointer-events:none;
+}
+.card-code pre{
+  margin:0;padding:16px 18px;font-family:var(--mono);
+  font-size:11.5px;line-height:1.65;color:#c9d1d9;
+  white-space:pre;
+}
+.card-code .lang-badge{
+  position:absolute;top:10px;right:12px;z-index:2;
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.5px;
+  color:rgba(255,255,255,.85);background:rgba(255,255,255,.12);
+  padding:3px 9px;border-radius:999px;backdrop-filter:blur(4px);
+}
+.card-body{padding:18px 20px 8px;flex:1}
+.card-body h3{font-size:16.5px;font-weight:700;letter-spacing:-.2px}
+.card-body h3 .cat{
+  display:inline-block;vertical-align:2px;margin-left:8px;
+  font-size:11px;font-weight:600;color:var(--accent-ink);
+  background:var(--accent-soft);padding:2.5px 9px;border-radius:999px;
+}
+.card-body p{
+  margin-top:7px;font-size:13.5px;color:var(--ink-2);line-height:1.65;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:44px;
+}
+.card-meta{padding:6px 20px 0;font-size:12px;color:var(--ink-3);display:flex;gap:6px;align-items:center}
+.card-actions{
+  display:flex;border-top:1px solid var(--line);margin-top:14px;
+}
+.card-actions button{
+  flex:1;padding:12px 0;font-size:13px;font-weight:600;color:var(--ink-2);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .15s;
+}
+.card-actions button svg{width:14px;height:14px}
+.card-actions button+button{border-left:1px solid var(--line)}
+.card-actions button:hover{background:var(--bg-soft);color:var(--accent-ink)}
+.card-actions .act-danger:hover{background:var(--danger-soft);color:var(--danger)}
+
+/* ---------- 空状态 / 占位卡 ---------- */
+.placeholder-card,.empty-card{
+  border:1.5px dashed #c8cdd8;border-radius:var(--radius);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:44px 24px;color:var(--ink-3);text-align:center;
+  background:transparent;transition:all .2s;min-height:280px;
+}
+.placeholder-card:hover,.empty-card:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+.placeholder-card{cursor:pointer}
+.placeholder-card .plus{
+  width:44px;height:44px;border-radius:12px;background:var(--bg-soft);
+  display:flex;align-items:center;justify-content:center;
+}
+.placeholder-card .plus svg{width:20px;height:20px}
+.placeholder-card strong{font-size:15px;color:var(--ink-2)}
+.empty-card .big{font-size:40px;opacity:.5}
+.empty-card strong{font-size:16px;color:var(--ink-2)}
+
+/* ---------- 弹窗 ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(23,24,28,.45);backdrop-filter:blur(4px);
+  display:none;align-items:flex-start;justify-content:center;
+  padding:6vh 20px;overflow-y:auto;
+}
+.overlay.show{display:flex;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--card);border-radius:20px;box-shadow:var(--shadow-lg);
+  width:100%;max-width:680px;animation:pop .22s ease;
+  overflow:hidden;
+}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 26px;border-bottom:1px solid var(--line);
+}
+.modal-head h2{font-size:17px;font-weight:700}
+.modal-close{
+  width:30px;height:30px;border-radius:8px;color:var(--ink-3);
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:var(--bg-soft);color:var(--ink)}
+.modal-body{padding:22px 26px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.single{grid-template-columns:1fr}
+.field label{
+  display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px;
+}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:10px;
+  font-size:14px;background:var(--bg);outline:none;transition:border .15s,box-shadow .15s;
+}
+.field textarea{font-family:var(--mono);font-size:12.5px;line-height:1.6;resize:vertical;min-height:180px}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:#fff;
+}
+.modal-foot{
+  display:flex;justify-content:flex-end;gap:10px;
+  padding:16px 26px 22px;
+}
+
+/* 查看代码弹窗 */
+.modal.wide{max-width:920px}
+.modal.small{max-width:400px}
+.owner-only{display:none !important}
+body.is-owner .owner-only{display:inline-flex !important}
+#btnLock.is-owner{color:var(--ok);background:rgba(26,158,108,.08)}
+#pwInput{letter-spacing:2px}
+.view-meta{display:flex;gap:8px;flex-wrap:wrap;padding:0 26px;margin-top:-6px}
+.view-tag{
+  font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;
+  background:var(--bg-soft);color:var(--ink-2);
+}
+.view-tag.accent{background:var(--accent-soft);color:var(--accent-ink)}
+.view-code{
+  margin:14px 0 0;background:#16181d;border-top:1px solid #26292f;
+  max-height:52vh;overflow:auto;
+}
+.view-code .hljs, .card-code .hljs{background:transparent;padding:0}
+.code-wrap{display:flex;min-width:max-content}
+.line-numbers{
+  user-select:none;text-align:right;padding:16px 12px 16px 18px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.7;
+  color:#4d5566;background:rgba(255,255,255,.02);
+  border-right:1px solid #26292f;white-space:pre;
+}
+.view-code pre{
+  margin:0;padding:16px 20px;font-family:var(--mono);
+  font-size:12.5px;line-height:1.7;color:#c9d1d9;
+}
+.code-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#1d2026;padding:9px 18px;border-top:1px solid #26292f;
+}
+.code-bar .fname{font-family:var(--mono);font-size:11.5px;color:#8b93a3}
+.copy-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:600;color:#c9d1d9;
+  padding:6px 13px;border-radius:8px;background:rgba(255,255,255,.08);
+  transition:background .15s;
+}
+.copy-btn:hover{background:rgba(255,255,255,.16)}
+.copy-btn.copied{color:#4ade80}
+
+/* ---------- 提示条 ---------- */
+#toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#22242b;color:#fff;font-size:13.5px;font-weight:500;
+  padding:11px 22px;border-radius:12px;box-shadow:var(--shadow-lg);
+  opacity:0;pointer-events:none;transition:all .25s ease;z-index:200;
+  display:flex;align-items:center;gap:8px;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+#toast.err .dot{background:var(--danger)}
+
+footer{
+  text-align:center;padding:28px;color:var(--ink-3);font-size:12.5px;
+  border-top:1px solid var(--line);
+}
+@media (max-width:640px){
+  .hero h1{font-size:30px}
+  .hero{padding:48px 20px 20px}
+  .grid{padding:0 20px}
+  .topbar{padding:12px 20px}
+  .form-row{grid-template-columns:1fr}
+  .hide-sm{display:none}
+  .brand-logo{height:26px}
+  .brand{gap:0}
+}
+</style>
+</head>
+<body>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <a class="brand" href="#" title="TangProp · 代码模板库">
+    <img class="brand-logo" src="assets/tangprop-logo.png" alt="TangProp">
+    <span class="brand-sub hide-sm">代码模板库</span>
+  </a>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" id="btnLock" title="管理模式：仅站长可保存 / 编辑 / 删除模板">
+      <svg id="lockIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span id="lockLabel">管理员</span>
+    </button>
+    <button class="btn btn-ghost hide-sm owner-only" id="btnExport" title="导出全部模板为 JSON 备份">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      导出
+    </button>
+    <button class="btn btn-ghost hide-sm owner-only" id="btnImport" title="从 JSON 备份导入模板">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      导入
+    </button>
+    <button class="btn btn-primary owner-only" id="btnAdd">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      添加模板
+    </button>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>代码流转，逻辑不倦<span class="sep">｜</span><em>迭代不息，重构无限</em></h1>
+  <p>每张卡片就是一个模板位：站长解锁后可存代码、改代码；访客随时浏览、查看、一键复制。</p>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="searchInput" type="text" placeholder="搜索模板名称、描述或代码内容…">
+  </div>
+</section>
+
+<!-- 分类筛选 -->
+<div class="filters" id="filters"></div>
+
+<!-- 模板网格 -->
+<main class="grid" id="grid"></main>
+
+<footer>TangProp · 数据保存在浏览器本地，可用「导出 / 导入」备份迁移</footer>
+
+<!-- 添加/编辑模板弹窗 -->
+<div class="overlay" id="formOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="formTitle">添加模板</h2>
+      <button class="modal-close" data-close="formOverlay">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="field">
+          <label>模板名称 *</label>
+          <input id="fTitle" type="text" placeholder="例如：登录页布局">
+        </div>
+        <div class="field">
+          <label>分类 *</label>
+          <select id="fCategory"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>语言 / 类型 *</label>
+          <select id="fLanguage">
+            <option>HTML</option><option>CSS</option><option>JavaScript</option>
+            <option>TypeScript</option><option>Vue</option><option>React (JSX)</option>
+            <option>Python</option><option>SQL</option><option>Shell</option>
+            <option>JSON</option><option>其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>新建分类（选「其他」或想自建分类时填写）</label>
+          <input id="fNewCategory" type="text" placeholder="留空则使用上面选择的分类">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label>描述</label>
+          <input id="fDesc" type="text" placeholder="一句话说明这个模板的用途">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label>代码 *</label>
+          <textarea id="fCode" spellcheck="false" placeholder="把要保存的代码粘贴到这里…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close="formOverlay">取消</button>
+      <button class="btn btn-primary" id="btnSave">保存模板</button>
+    </div>
+  </div>
+</div>
+
+<!-- 查看代码弹窗 -->
+<div class="overlay" id="viewOverlay">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2 id="viewTitle">模板名称</h2>
+      <button class="modal-close" data-close="viewOverlay">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="padding-bottom:0">
+      <div class="view-meta" id="viewMeta"></div>
+      <p id="viewDesc" style="margin-top:12px;font-size:13.5px;color:var(--ink-2);line-height:1.7"></p>
+    </div>
+    <div class="view-code">
+      <div class="code-bar">
+        <span class="fname" id="viewLang"></span>
+        <button class="copy-btn" id="btnCopyView">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>复制代码</span>
+        </button>
+      </div>
+      <div class="code-wrap">
+        <div class="line-numbers" id="viewLines"></div>
+        <pre><code id="viewCodeEl" class="hljs"></code></pre>
+      </div>
+    </div>
+    <div class="modal-foot" style="padding-top:18px">
+      <button class="btn btn-outline" id="btnEditFromView">编辑</button>
+      <button class="btn btn-primary" data-close="viewOverlay">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><span class="dot"></span><span id="toastMsg"></span></div>
+
+<!-- 管理员口令弹窗 -->
+<div class="overlay" id="pwOverlay">
+  <div class="modal small">
+    <div class="modal-head">
+      <h2>管理员验证</h2>
+      <button class="modal-close" data-close="pwOverlay">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row single">
+        <div class="field">
+          <label>管理口令</label>
+          <input id="pwInput" type="password" placeholder="输入口令解锁保存 / 编辑 / 删除" autocomplete="off">
+          <p style="margin-top:8px;font-size:12px;color:var(--ink-3);line-height:1.6">访客模式：只能浏览和复制代码。口令验证通过后才能修改内容。</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close="pwOverlay">取消</button>
+      <button class="btn btn-primary" id="btnPwOk">解锁</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   TangProp · 代码模板库（纯框架，无预置素材）
+   数据结构：{ id, title, category, language, desc, code, createdAt, updatedAt }
+   持久化：localStorage["codevault_v1"]
+   ========================================================= */
+
+const STORAGE_KEY = "codevault_v1";
+const CAT_KEY = "codevault_cats_v1";
+
+const DEFAULT_CATS = ["网站","组件","仪表盘","落地页","工具函数","动画效果","移动端","其他"];
+
+let templates = [];
+let categories = [];
+let activeCat = "全部";
+let editingId = null;   // 当前正在编辑的模板 id（null = 新增）
+let viewingId = null;   // 当前正在查看的模板 id
+
+/* ---------- 权限：站长（管理员）vs 访客 ----------
+   访客：只能浏览 / 搜索 / 查看代码 / 复制
+   站长：通过口令解锁后，可添加 / 编辑 / 删除 / 导入 / 导出 */
+const OWNER_PASSWORD = "tangprop";   // ← 在这里修改你的管理口令
+let isOwner = sessionStorage.getItem("cv_owner") === "1";
+
+/* ---------- 存储 ---------- */
+function load(){
+  try{
+    templates = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    categories = JSON.parse(localStorage.getItem(CAT_KEY)) || null;
+  }catch(e){ templates = []; }
+  if(!Array.isArray(templates)) templates = [];
+  if(!Array.isArray(categories) || !categories.length) categories = [...DEFAULT_CATS];
+  // 保留用户自建分类（模板里出现但默认列表里没有的）
+  templates.forEach(t=>{ if(t.category && !categories.includes(t.category)) categories.push(t.category); });
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
+  localStorage.setItem(CAT_KEY, JSON.stringify(categories));
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+/* ---------- 工具 ---------- */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function toast(msg, isErr=false){
+  const t = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = msg;
+  t.classList.toggle("err", isErr);
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+function openOverlay(id){ document.getElementById(id).classList.add("show"); }
+function closeOverlay(id){ document.getElementById(id).classList.remove("show"); }
+document.querySelectorAll("[data-close]").forEach(el=>{
+  el.addEventListener("click", ()=>closeOverlay(el.dataset.close));
+});
+document.querySelectorAll(".overlay").forEach(ov=>{
+  ov.addEventListener("click", e=>{ if(e.target===ov) ov.classList.remove("show"); });
+});
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") document.querySelectorAll(".overlay.show").forEach(o=>o.classList.remove("show"));
+});
+
+/* ---------- 语法高亮 ---------- */
+function hlCode(code, language){
+  const map = {
+    "HTML":"xml","CSS":"css","JavaScript":"javascript","TypeScript":"typescript",
+    "Vue":"xml","React (JSX)":"javascript","Python":"python","SQL":"sql",
+    "Shell":"bash","JSON":"json"
+  };
+  const lang = map[language] || "";
+  if(window.hljs){
+    try{
+      if(lang && hljs.getLanguage(lang)){
+        return hljs.highlight(code, {language:lang}).value;
+      }
+      return hljs.highlightAuto(code).value;
+    }catch(e){ /* fall through */ }
+  }
+  return esc(code); // CDN 不可用时的兜底
+}
+function hlCodePreview(code, language){
+  // 预览高亮（截断后再高亮，避免标签被截断出错）
+  const trimmed = code.length > 900 ? code.slice(0,900) : code;
+  return hlCode(trimmed, language);
+}
+
+/* ---------- 渲染 ---------- */
+function renderFilters(){
+  const counts = { "全部": templates.length };
+  templates.forEach(t=>{
+    const c = t.category || "其他";
+    counts[c] = (counts[c]||0) + 1;
+  });
+  // 保证已定义分类即使为 0 也显示
+  categories.forEach(c=>{ if(!(c in counts)) counts[c]=0; });
+  const order = ["全部", ...Object.keys(counts).filter(k=>k!=="全部")];
+  const el = document.getElementById("filters");
+  el.innerHTML = order.map(c=>`
+    <button class="chip ${activeCat===c?"active":""}" data-cat="${esc(c)}">
+      ${esc(c)}<span class="n">${counts[c]||0}</span>
+    </button>`).join("");
+  el.querySelectorAll(".chip").forEach(ch=>{
+    ch.addEventListener("click", ()=>{
+      activeCat = ch.dataset.cat;
+      render();
+    });
+  });
+}
+
+function render(){
+  renderFilters();
+  const grid = document.getElementById("grid");
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+
+  let list = templates.filter(t=> activeCat==="全部" || t.category===activeCat);
+  if(kw){
+    list = list.filter(t=>
+      (t.title||"").toLowerCase().includes(kw) ||
+      (t.desc||"").toLowerCase().includes(kw) ||
+      (t.code||"").toLowerCase().includes(kw)
+    );
+  }
+
+  grid.innerHTML = "";
+
+  if(templates.length === 0){
+    grid.appendChild(makeEmptyState());
+    return;
+  }
+
+  list.forEach((t,i)=>{
+    grid.appendChild(makeCard(t,i));
+  });
+
+  // 末尾追加「添加模板」占位卡（仅管理员可见）
+  if(isOwner) grid.appendChild(makePlaceholder());
+
+  if(list.length===0 && templates.length>0){
+    const tip = document.createElement("div");
+    tip.className = "empty-card";
+    tip.style.gridColumn = "1/-1";
+    tip.innerHTML = `<div class="big">🔍</div><strong>没有匹配「${esc(kw)}」的模板</strong>`;
+    grid.appendChild(tip);
+  }
+}
+
+function makeCard(t, idx){
+  const card = document.createElement("div");
+  card.className = "card";
+  card.style.animationDelay = Math.min(idx*0.03, 0.3) + "s";
+  card.innerHTML = `
+    <div class="card-code" title="点击查看完整代码">
+      <span class="lang-badge">${esc(t.language||"代码")}</span>
+      <pre><code>${hlCodePreview(t.code||"", t.language)}</code></pre>
+    </div>
+    <div class="card-body">
+      <h3>${esc(t.title)}<span class="cat">${esc(t.category||"其他")}</span></h3>
+      <p>${esc(t.desc||"暂无描述")}</p>
+    </div>
+    <div class="card-meta">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      ${new Date(t.updatedAt||t.createdAt||Date.now()).toLocaleDateString("zh-CN")}
+      <span style="margin-left:auto;font-family:var(--mono)">${(t.code||"").split("\n").length} 行</span>
+    </div>
+    <div class="card-actions">
+      <button class="act-view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        查看代码
+      </button>
+      <button class="act-copy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        复制
+      </button>
+      ${isOwner ? `
+      <button class="act-edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        编辑
+      </button>
+      <button class="act-danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        删除
+      </button>` : ""}
+    </div>`;
+  card.querySelector(".card-code").addEventListener("click", ()=>openView(t.id));
+  card.querySelector(".act-view").addEventListener("click", ()=>openView(t.id));
+  card.querySelector(".act-copy").addEventListener("click", ()=>{
+    copyText(t.code||"").then(ok=>toast(ok?"代码已复制到剪贴板":"复制失败", !ok));
+  });
+  if(isOwner){
+    card.querySelector(".act-edit").addEventListener("click", ()=>openForm(t.id));
+    card.querySelector(".act-danger").addEventListener("click", ()=>{
+      if(confirm(`确定删除模板「${t.title}」吗？此操作不可撤销。`)){
+        templates = templates.filter(x=>x.id!==t.id);
+        save(); render();
+        toast("已删除模板");
+      }
+    });
+  }
+  return card;
+}
+
+function makePlaceholder(){
+  const el = document.createElement("div");
+  el.className = "placeholder-card";
+  el.innerHTML = `
+    <div class="plus">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+    <strong>添加一个模板位</strong>
+    <span style="font-size:12.5px">粘贴代码，存为可复用的模板卡片</span>`;
+  el.addEventListener("click", ()=>openForm(null));
+  return el;
+}
+
+function makeEmptyState(){
+  const el = document.createElement("div");
+  el.className = "empty-card";
+  el.style.gridColumn = "1/-1";
+  if(!isOwner){
+    el.innerHTML = `
+      <div class="big">📂</div>
+      <strong>站长还没有放置模板</strong>
+      <span style="font-size:13px">模板上架后，在这里浏览并一键复制代码</span>`;
+    return el;
+  }
+  el.innerHTML = `
+    <div class="big">📂</div>
+    <strong>还是空的 —— 这正是框架本来的样子</strong>
+    <span style="font-size:13px">点击右上角「添加模板」，或直接点下面按钮，放入你的第一个代码模板</span>
+    <button class="btn btn-primary" id="emptyAdd" style="margin-top:6px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      添加第一个模板
+    </button>`;
+  el.querySelector("#emptyAdd").addEventListener("click", e=>{ e.stopPropagation(); openForm(null); });
+  el.addEventListener("click", ()=>openForm(null));
+  return el;
+}
+
+/* ---------- 查看 ---------- */
+function openView(id){
+  const t = templates.find(x=>x.id===id);
+  if(!t) return;
+  viewingId = id;
+  document.getElementById("viewTitle").textContent = t.title;
+  document.getElementById("viewMeta").innerHTML = `
+    <span class="view-tag accent">${esc(t.category||"其他")}</span>
+    <span class="view-tag">${esc(t.language||"代码")}</span>
+    <span class="view-tag">${(t.code||"").split("\n").length} 行</span>
+    <span class="view-tag">更新于 ${new Date(t.updatedAt||t.createdAt||Date.now()).toLocaleString("zh-CN")}</span>`;
+  document.getElementById("viewDesc").textContent = t.desc || "";
+  document.getElementById("viewLang").textContent = (t.language||"代码").toLowerCase();
+  const codeEl = document.getElementById("viewCodeEl");
+  codeEl.innerHTML = hlCode(t.code||"", t.language);
+  document.getElementById("viewLines").textContent =
+    Array.from({length:(t.code||"").split("\n").length},(_,i)=>i+1).join("\n");
+  const btn = document.getElementById("btnCopyView");
+  btn.classList.remove("copied");
+  btn.querySelector("span").textContent = "复制代码";
+  openOverlay("viewOverlay");
+}
+document.getElementById("btnCopyView").addEventListener("click", ()=>{
+  const t = templates.find(x=>x.id===viewingId);
+  if(!t) return;
+  copyText(t.code||"").then(ok=>{
+    const btn = document.getElementById("btnCopyView");
+    if(ok){
+      btn.classList.add("copied");
+      btn.querySelector("span").textContent = "已复制 ✓";
+      toast("代码已复制到剪贴板");
+    }else toast("复制失败", true);
+  });
+});
+document.getElementById("btnEditFromView").addEventListener("click", ()=>{
+  if(!isOwner) return;
+  closeOverlay("viewOverlay");
+  openForm(viewingId);
+});
+
+/* ---------- 添加 / 编辑 ---------- */
+function fillCategorySelect(selected){
+  const sel = document.getElementById("fCategory");
+  sel.innerHTML = categories.map(c=>
+    `<option ${c===selected?"selected":""}>${esc(c)}</option>`).join("");
+}
+function openForm(id){
+  if(!isOwner){ toast("访客模式只能查看和复制，解锁后才能修改", true); return; }
+  editingId = id || null;
+  const t = id ? templates.find(x=>x.id===id) : null;
+  document.getElementById("formTitle").textContent = t ? "编辑模板" : "添加模板";
+  document.getElementById("btnSave").textContent = t ? "保存修改" : "保存模板";
+  fillCategorySelect(t ? (t.category||"其他") : categories[0]);
+  document.getElementById("fTitle").value = t ? t.title : "";
+  document.getElementById("fLanguage").value = t ? (t.language||"HTML") : "HTML";
+  document.getElementById("fNewCategory").value = "";
+  document.getElementById("fDesc").value = t ? (t.desc||"") : "";
+  document.getElementById("fCode").value = t ? (t.code||"") : "";
+  openOverlay("formOverlay");
+  setTimeout(()=>document.getElementById(t?"fCode":"fTitle").focus(), 100);
+}
+document.getElementById("btnAdd").addEventListener("click", ()=>openForm(null));
+document.getElementById("btnSave").addEventListener("click", ()=>{
+  if(!isOwner) return;
+  const title = document.getElementById("fTitle").value.trim();
+  const code = document.getElementById("fCode").value;
+  if(!title){ toast("请填写模板名称", true); document.getElementById("fTitle").focus(); return; }
+  if(!code.trim()){ toast("请粘贴要保存的代码", true); document.getElementById("fCode").focus(); return; }
+
+  let category = document.getElementById("fNewCategory").value.trim()
+              || document.getElementById("fCategory").value
+              || "其他";
+  if(!categories.includes(category)) categories.push(category);
+
+  const language = document.getElementById("fLanguage").value;
+  const desc = document.getElementById("fDesc").value.trim();
+
+  if(editingId){
+    const t = templates.find(x=>x.id===editingId);
+    if(t){ Object.assign(t, {title, category, language, desc, code, updatedAt:Date.now()}); }
+    toast("模板已更新");
+  }else{
+    templates.unshift({ id:uid(), title, category, language, desc, code,
+      createdAt:Date.now(), updatedAt:Date.now() });
+    toast("模板已保存");
+  }
+  save();
+  closeOverlay("formOverlay");
+  activeCat = "全部";
+  render();
+});
+
+/* ---------- 复制 ---------- */
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(()=>true).catch(()=>fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function fallbackCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.cssText = "position:fixed;opacity:0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try{ ok = document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+/* ---------- 导入 / 导出 ---------- */
+document.getElementById("btnExport").addEventListener("click", ()=>{
+  if(templates.length===0){ toast("还没有模板可导出", true); return; }
+  const blob = new Blob([JSON.stringify({version:1, categories, templates}, null, 2)],
+    {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `codevault-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("已导出备份文件");
+});
+document.getElementById("btnImport").addEventListener("click", ()=>{
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change", e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      const incoming = Array.isArray(data) ? data : data.templates;
+      if(!Array.isArray(incoming)) throw new Error("bad");
+      let added = 0;
+      incoming.forEach(t=>{
+        if(t && t.title && typeof t.code === "string"){
+          if(!t.id || templates.some(x=>x.id===t.id)) t.id = uid();
+          templates.push({
+            id:t.id, title:String(t.title).slice(0,120),
+            category:t.category||"其他", language:t.language||"其他",
+            desc:t.desc||"", code:t.code,
+            createdAt:t.createdAt||Date.now(), updatedAt:Date.now()
+          });
+          if(t.category && !categories.includes(t.category)) categories.push(t.category);
+          added++;
+        }
+      });
+      save(); render();
+      toast(added ? `成功导入 ${added} 个模板` : "文件里没有有效模板", !added);
+    }catch(err){
+      toast("导入失败：文件格式不正确", true);
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+/* ---------- 搜索 ---------- */
+document.getElementById("searchInput").addEventListener("input", render);
+
+/* ---------- 权限切换：访客 ↔ 管理员 ---------- */
+function applyRole(){
+  document.body.classList.toggle("is-owner", isOwner);
+  const btn = document.getElementById("btnLock");
+  btn.classList.toggle("is-owner", isOwner);
+  document.getElementById("lockLabel").textContent = isOwner ? "管理模式" : "管理员";
+  document.getElementById("lockIcon").innerHTML = isOwner
+    ? '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>'
+    : '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+  document.getElementById("btnEditFromView").style.display = isOwner ? "" : "none";
+  render();
+}
+document.getElementById("btnLock").addEventListener("click", ()=>{
+  if(isOwner){
+    isOwner = false;
+    sessionStorage.removeItem("cv_owner");
+    applyRole();
+    toast("已退出管理模式，回到访客视角");
+  }else{
+    document.getElementById("pwInput").value = "";
+    openOverlay("pwOverlay");
+    setTimeout(()=>document.getElementById("pwInput").focus(), 100);
+  }
+});
+function tryUnlock(){
+  const v = document.getElementById("pwInput").value;
+  if(v === OWNER_PASSWORD){
+    isOwner = true;
+    sessionStorage.setItem("cv_owner", "1");
+    closeOverlay("pwOverlay");
+    applyRole();
+    toast("已解锁管理模式，可以保存 / 编辑 / 删除模板");
+  }else{
+    toast("口令不正确", true);
+    document.getElementById("pwInput").select();
+  }
+}
+document.getElementById("btnPwOk").addEventListener("click", tryUnlock);
+document.getElementById("pwInput").addEventListener("keydown", e=>{ if(e.key==="Enter") tryUnlock(); });
+
+/* ---------- 启动 ---------- */
+load();
+applyRole();
+</script>
+</body>
+</html>
