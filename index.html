@@ -153,6 +153,15 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   font-size:11.5px;line-height:1.65;color:#c9d1d9;
   white-space:pre;
 }
+.card-thumb{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center;
+}
+.card-thumb-cap{
+  position:absolute;left:12px;bottom:12px;z-index:2;
+  font-size:10.5px;font-weight:600;letter-spacing:.3px;
+  color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);
+  padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px);
+}
 .card-code .lang-badge{
   position:absolute;top:10px;right:12px;z-index:2;
   font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.5px;
@@ -492,7 +501,7 @@ const STORAGE_KEY = "codevault_v1";
 const CAT_KEY = "codevault_cats_v1";
 
 /* ---------- 预置种子模板（首次访问自动注入一次，删除后不复活） ---------- */
-const SEED_KEY = "codevault_seeded_v1";
+const SEED_KEY = "codevault_seeded_v2";
 const SEED_TEMPLATES = [
   {
     id: "seed-prompt-code-box-20261201",
@@ -500,6 +509,7 @@ const SEED_TEMPLATES = [
     category: "组件",
     language: "HTML",
     desc: "今天做的视频弹出代码框：暗色玻璃拟态 + macOS 窗口点 + 语法高亮，内含 Particle Image 安装提示词（bash / tsx 代码块与文档链接）。保存为 .html 直接打开即可复用。",
+    thumb: "assets/prompt-codebox-result.jpg",
     code: "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<style>\n  * { margin:0; padding:0; box-sizing:border-box; }\n  html,body { background:transparent; }\n  .card{\n    width:1120px;\n    background:rgba(18,18,20,0.92);\n    border:1px solid rgba(255,255,255,0.14);\n    border-radius:28px;\n    padding:48px 52px 46px;\n    box-shadow:0 30px 90px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06);\n    font-family:-apple-system,\"SF Pro Text\",\"Helvetica Neue\",Arial,sans-serif;\n  }\n  .topbar{ display:flex; align-items:center; gap:14px; margin-bottom:34px; }\n  .dot{ width:16px; height:16px; border-radius:50%; }\n  .d1{ background:#ff5f57; } .d2{ background:#febc2e; } .d3{ background:#28c840; }\n  .title{ margin-left:10px; color:#8b8b93; font-size:24px; letter-spacing:.3px; }\n  .badge{\n    margin-left:auto; font-size:20px; color:#c9a227; background:rgba(201,162,39,0.12);\n    border:1px solid rgba(201,162,39,0.3); padding:8px 18px; border-radius:999px; letter-spacing:1px;\n  }\n  .intro{ color:#ededf0; font-size:34px; line-height:1.5; margin-bottom:34px; letter-spacing:.2px; }\n  .intro b{ color:#fff; font-weight:600; }\n  .codeblock{\n    background:#0b0b0d; border:1px solid rgba(255,255,255,0.08); border-radius:18px;\n    padding:30px 34px; margin-bottom:26px; position:relative;\n  }\n  .lang{\n    position:absolute; top:18px; right:26px; font-size:19px; color:#6f6f78;\n    font-family:\"SFMono-Regular\",Menlo,monospace; letter-spacing:1px;\n  }\n  .code{\n    font-family:\"SFMono-Regular\",Menlo,\"Courier New\",monospace;\n    font-size:31px; line-height:1.45; white-space:nowrap;\n  }\n  .code.bash{ font-size:25px; }\n  .c-cmd{ color:#e6e6ea; }\n  .c-pkg{ color:#7fd1ae; }\n  .c-tag{ color:#c58af9; }\n  .c-comp{ color:#8ab4f8; }\n  .c-punc{ color:#9aa0a6; }\n  .c-str{ color:#f2b784; }\n  .docs{ margin-top:8px; display:flex; align-items:center; gap:14px; }\n  .docs .lb{ color:#9a9aa2; font-size:26px; }\n  .docs .url{ color:#8ab4f8; font-size:27px; font-family:\"SFMono-Regular\",Menlo,monospace; }\n  .linkicon{ width:26px; height:26px; opacity:.8; }\n</style>\n</head>\n<body>\n  <div class=\"card\" id=\"card\">\n    <div class=\"topbar\">\n      <div class=\"dot d1\"></div><div class=\"dot d2\"></div><div class=\"dot d3\"></div>\n      <div class=\"title\">prompt.md</div>\n      <div class=\"badge\">PROMPT</div>\n    </div>\n    <div class=\"intro\"><b>Install the Particle Image component</b> and use it with the exact configuration below.</div>\n\n    <div class=\"codeblock\">\n      <div class=\"lang\">bash</div>\n      <div class=\"code bash\"><span class=\"c-cmd\">npx </span><span class=\"c-pkg\">shadcn@latest</span><span class=\"c-cmd\"> add </span><span class=\"c-str\">@reactbits-starter/particle-image-tw</span></div>\n    </div>\n\n    <div class=\"codeblock\">\n      <div class=\"lang\">tsx</div>\n      <div class=\"code\"><span class=\"c-punc\">&lt;</span><span class=\"c-comp\">C</span><span class=\"c-punc\"> /&gt;</span></div>\n    </div>\n\n    <div class=\"docs\">\n      <span class=\"lb\">Docs:</span>\n      <span class=\"url\">https://pro.reactbits.dev/docs/components/particle-image</span>\n    </div>\n  </div>\n</body>\n</html>\n",
     createdAt: 1796098410000,
     updatedAt: 1796098410000
@@ -541,7 +551,14 @@ function seedTemplates(){
     if(localStorage.getItem(SEED_KEY) === "1") return;
     let changed = false;
     SEED_TEMPLATES.forEach(s=>{
-      if(!templates.some(t => t.id === s.id)){ templates.unshift({...s}); changed = true; }
+      const exist = templates.find(t => t.id === s.id);
+      if(!exist){ templates.unshift({...s}); changed = true; }
+      else{
+        // 老用户已存过该模板：补齐新增字段（如效果预览图），不覆盖用户改过的正文
+        const patch = {};
+        if(s.thumb && !exist.thumb) patch.thumb = s.thumb;
+        if(Object.keys(patch).length){ Object.assign(exist, patch); changed = true; }
+      }
     });
     localStorage.setItem(SEED_KEY, "1");
     if(changed) save();
@@ -664,8 +681,10 @@ function makeCard(t, idx){
   card.style.animationDelay = Math.min(idx*0.03, 0.3) + "s";
   card.innerHTML = `
     <div class="card-code" title="点击查看完整代码">
+      ${t.thumb
+        ? `<img class="card-thumb" src="${esc(t.thumb)}" alt="${esc(t.title)}"><span class="card-thumb-cap">效果预览</span>`
+        : `<pre><code>${hlCodePreview(t.code||"", t.language)}</code></pre>`}
       <span class="lang-badge">${esc(t.language||"代码")}</span>
-      <pre><code>${hlCodePreview(t.code||"", t.language)}</code></pre>
     </div>
     <div class="card-body">
       <h3>${esc(t.title)}<span class="cat">${esc(t.category||"其他")}</span></h3>
