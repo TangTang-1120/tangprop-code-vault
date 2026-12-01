@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="TangProp">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css">
+<link rel="stylesheet" id="hlTheme" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css">
 <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/xml.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/css.min.js"></script>
@@ -42,6 +42,60 @@
   --shadow:0 1px 2px rgba(23,24,28,.04),0 8px 24px rgba(23,24,28,.06);
   --shadow-lg:0 4px 12px rgba(23,24,28,.08),0 24px 60px rgba(23,24,28,.14);
   --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  /* 派生：主题相关硬编码色统一走变量 */
+  --topbar-bg:rgba(247,248,250,.82);
+  --code-bg:#16181d;          /* 卡片代码预览 */
+  --code-ink:#c9d1d9;
+  --code-grad-top:rgba(22,24,29,0);
+  --code-grad-bottom:rgba(22,24,29,.92);
+  --overlay-bg:rgba(23,24,28,.45);
+  --toast-bg:#22242b;
+  --toast-ink:#ffffff;
+  --view-code-bg:#ffffff;     /* 查看代码弹窗（浅色） */
+  --view-code-bar:#f6f8fa;
+  --view-code-ink:#24292f;
+  --view-line-ink:#9aa1ad;
+  --view-line-bg:#fafbfc;
+  --view-bar-ink:#5b6270;
+  --copy-bg:rgba(0,0,0,.06);
+  --copy-hover:rgba(0,0,0,.12);
+  --copy-ok:#1a9e6c;
+}
+/* ---------- 深色主题 ---------- */
+body.dark{
+  --bg:#14161a;
+  --bg-soft:#1d2026;
+  --card:#1c1f25;
+  --ink:#e8eaed;
+  --ink-2:#a8afbc;
+  --ink-3:#737b8a;
+  --line:#2c3038;
+  --accent:#52B6FB;
+  --accent-soft:#1a3346;
+  --accent-ink:#7cc9ff;
+  --accent-hover:#2fa4f0;
+  --danger:#f06a6a;
+  --danger-soft:#3a2226;
+  --ok:#3ecf8e;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  --shadow-lg:0 4px 12px rgba(0,0,0,.4),0 24px 60px rgba(0,0,0,.5);
+  --topbar-bg:rgba(20,22,26,.85);
+  --code-bg:#0f1115;
+  --code-ink:#c9d1d9;
+  --code-grad-top:rgba(15,17,21,0);
+  --code-grad-bottom:rgba(15,17,21,.92);
+  --overlay-bg:rgba(0,0,0,.6);
+  --toast-bg:#2a2e37;
+  --toast-ink:#fff;
+  --view-code-bg:#1c1f25;
+  --view-code-bar:#16181d;
+  --view-code-ink:#c9d1d9;
+  --view-line-ink:#6b7280;
+  --view-line-bg:#17191e;
+  --view-bar-ink:#8b93a3;
+  --copy-bg:rgba(255,255,255,.08);
+  --copy-hover:rgba(255,255,255,.16);
+  --copy-ok:#4ade80;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -59,7 +113,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   position:sticky;top:0;z-index:50;
   display:flex;align-items:center;justify-content:space-between;
   padding:14px 32px;
-  background:rgba(247,248,250,.82);
+  background:var(--topbar-bg);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);
 }
@@ -146,16 +200,16 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
 .card-code{
   margin:0;height:150px;overflow:hidden;position:relative;
-  background:#16181d;cursor:pointer;
+  background:var(--code-bg);cursor:pointer;
 }
 .card-code::after{
   content:"";position:absolute;inset:0;
-  background:linear-gradient(to bottom,rgba(22,24,29,0) 40%,rgba(22,24,29,.92));
+  background:linear-gradient(to bottom,var(--code-grad-top) 40%,var(--code-grad-bottom));
   pointer-events:none;
 }
 .card-code pre{
   margin:0;padding:16px 18px;font-family:var(--mono);
-  font-size:11.5px;line-height:1.65;color:#c9d1d9;
+  font-size:11.5px;line-height:1.65;color:var(--code-ink);
   white-space:pre;
 }
 .card-thumb{
@@ -260,7 +314,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 /* ---------- 弹窗 ---------- */
 .overlay{
   position:fixed;inset:0;z-index:100;
-  background:rgba(23,24,28,.45);backdrop-filter:blur(4px);
+  background:var(--overlay-bg);backdrop-filter:blur(4px);
   display:none;align-items:flex-start;justify-content:center;
   padding:6vh 20px;overflow-y:auto;
 }
@@ -300,7 +354,7 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
 .thumb-upload{display:flex;gap:14px;align-items:flex-start}
 .thumb-preview{
   width:220px;height:110px;flex:none;border-radius:10px;overflow:hidden;
-  background:#16181d;border:1px solid var(--line);
+  background:var(--code-bg);border:1px solid var(--line);
   display:flex;align-items:center;justify-content:center;
   color:var(--ink-3);font-size:12px;text-align:center;line-height:1.5;
 }
@@ -341,7 +395,7 @@ body.is-owner .owner-only{display:inline-flex !important}
 }
 .view-tag.accent{background:var(--accent-soft);color:var(--accent-ink)}
 .view-code{
-  margin:14px 0 0;background:#ffffff;border-top:1px solid var(--line);
+  margin:14px 0 0;background:var(--view-code-bg);border-top:1px solid var(--line);
   max-height:52vh;overflow:auto;
 }
 .view-code .hljs, .card-code .hljs{background:transparent;padding:0}
@@ -349,31 +403,31 @@ body.is-owner .owner-only{display:inline-flex !important}
 .line-numbers{
   user-select:none;text-align:right;padding:16px 12px 16px 18px;
   font-family:var(--mono);font-size:12.5px;line-height:1.7;
-  color:#9aa1ad;background:#fafbfc;
+  color:var(--view-line-ink);background:var(--view-line-bg);
   border-right:1px solid var(--line);white-space:pre;
 }
 .view-code pre{
   margin:0;padding:16px 20px;font-family:var(--mono);
-  font-size:12.5px;line-height:1.7;color:#24292f;
+  font-size:12.5px;line-height:1.7;color:var(--view-code-ink);
 }
 .code-bar{
   display:flex;align-items:center;justify-content:space-between;
-  background:#f6f8fa;padding:9px 18px;border-top:1px solid var(--line);
+  background:var(--view-code-bar);padding:9px 18px;border-top:1px solid var(--line);
 }
-.code-bar .fname{font-family:var(--mono);font-size:11.5px;color:#5b6270}
+.code-bar .fname{font-family:var(--mono);font-size:11.5px;color:var(--view-bar-ink)}
 .copy-btn{
   display:inline-flex;align-items:center;gap:6px;
-  font-size:12px;font-weight:600;color:#24292f;
-  padding:6px 13px;border-radius:8px;background:rgba(0,0,0,.06);
+  font-size:12px;font-weight:600;color:var(--view-code-ink);
+  padding:6px 13px;border-radius:8px;background:var(--copy-bg);
   transition:background .15s;
 }
-.copy-btn:hover{background:rgba(0,0,0,.12)}
-.copy-btn.copied{color:#1a9e6c}
+.copy-btn:hover{background:var(--copy-hover)}
+.copy-btn.copied{color:var(--copy-ok)}
 
 /* ---------- 提示条 ---------- */
 #toast{
   position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
-  background:#22242b;color:#fff;font-size:13.5px;font-weight:500;
+  background:var(--toast-bg);color:var(--toast-ink);font-size:13.5px;font-weight:500;
   padding:11px 22px;border-radius:12px;box-shadow:var(--shadow-lg);
   opacity:0;pointer-events:none;transition:all .25s ease;z-index:200;
   display:flex;align-items:center;gap:8px;
@@ -407,6 +461,10 @@ footer{
     <span class="brand-sub hide-sm">代码模板库</span>
   </a>
   <div class="topbar-actions">
+    <button class="btn btn-ghost" id="btnTheme" title="切换浅色 / 深色模式" aria-label="切换主题">
+      <svg id="themeIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="themeLabel">深色</span>
+    </button>
     <button class="btn btn-ghost" id="btnLock" title="管理模式：仅站长可保存 / 编辑 / 删除模板">
       <svg id="lockIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       <span id="lockLabel">管理员</span>
@@ -614,7 +672,7 @@ const STORAGE_KEY = "codevault_v1";
 const CAT_KEY = "codevault_cats_v1";
 
 /* ---------- 预置种子模板（首次访问自动注入一次，删除后不复活） ---------- */
-const SEED_KEY = "codevault_seeded_v15";
+const SEED_KEY = "codevault_seeded_v16";
 const SEED_TEMPLATES = [
   {
     id: "seed-prompt-code-box-20261201",
@@ -977,6 +1035,41 @@ function fillCategorySelect(selected){
   sel.innerHTML = categories.map(c=>
     `<option ${c===selected?"selected":""}>${esc(c)}</option>`).join("");
 }
+/* ---------- 浅色 / 深色主题切换 ---------- */
+const THEME_KEY = "codevault_theme_v1";
+const hlLight = "https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css";
+const hlDark  = "https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css";
+
+function applyTheme(dark, save){
+  document.body.classList.toggle("dark", dark);
+  const icon = document.getElementById("themeIcon");
+  const label = document.getElementById("themeLabel");
+  if(icon){
+    icon.innerHTML = dark
+      ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  }
+  if(label) label.textContent = dark ? "浅色" : "深色";
+  const link = document.getElementById("hlTheme");
+  if(link) link.href = dark ? hlDark : hlLight;
+  if(save) localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+}
+
+(function initTheme(){
+  let saved = null;
+  try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+  // 没存过则跟随系统偏好
+  const dark = saved ? saved === "dark"
+    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  applyTheme(dark, false);
+})();
+
+document.getElementById("btnTheme").addEventListener("click", ()=>{
+  const dark = !document.body.classList.contains("dark");
+  applyTheme(dark, true);
+  toast(dark ? "已切换到深色模式" : "已切换到浅色模式");
+});
+
 /* ---------- 自动填写：根据代码识别语言 / 标题 / 分类 / 描述 ---------- */
 function detectLanguage(code){
   const c = code.trim();
