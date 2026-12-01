@@ -595,7 +595,7 @@ const STORAGE_KEY = "codevault_v1";
 const CAT_KEY = "codevault_cats_v1";
 
 /* ---------- 预置种子模板（首次访问自动注入一次，删除后不复活） ---------- */
-const SEED_KEY = "codevault_seeded_v8";
+const SEED_KEY = "codevault_seeded_v9";
 const SEED_TEMPLATES = [
   {
     id: "seed-prompt-code-box-20261201",
@@ -1177,6 +1177,20 @@ function tryUnlock(){
 }
 document.getElementById("btnPwOk").addEventListener("click", tryUnlock);
 document.getElementById("pwInput").addEventListener("keydown", e=>{ if(e.key==="Enter") tryUnlock(); });
+
+/* ---------- 管理入口：URL 带 ?admin 或 #admin 自动弹出口令框 ---------- */
+(function(){
+  const isAdminLink = new URLSearchParams(location.search).has("admin")
+                   || location.hash.replace(/^#/, "") === "admin";
+  if(!isAdminLink) return;
+  if(isOwner){ toast("已是管理模式"); return; }
+  // 等页面渲染完再弹，确保输入框存在
+  setTimeout(()=>{
+    document.getElementById("pwInput").value = "";
+    openOverlay("pwOverlay");
+    setTimeout(()=>document.getElementById("pwInput").focus(), 120);
+  }, 250);
+})();
 
 /* ---------- 启动 ---------- */
 load();
