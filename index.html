@@ -1137,6 +1137,30 @@ function renderFilters(){
     ch.addEventListener("click", ()=>{
       activeCat = ch.dataset.cat;
       render();
+
+/* 封面视频：进入视口才播放，离开暂停（省资源 + 绕过浏览器自动播放限制） */
+(function(){
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      const v=e.target;
+      if(e.isIntersecting){ v.play().catch(()=>{}); }
+      else { v.pause(); }
+    });
+  }, {rootMargin:'120px'});
+  function bindVideos(){
+    document.querySelectorAll('video.card-thumb').forEach(v=>{
+      if(v.dataset.bound) return;
+      v.dataset.bound='1'; v.muted=true; v.playsInline=true;
+      io.observe(v); v.play().catch(()=>{});
+    });
+  }
+  const _render = window.render;
+  if(typeof _render === 'function'){
+    window.render = function(){ _render.apply(this, arguments); setTimeout(bindVideos, 0); };
+  }
+  document.addEventListener('DOMContentLoaded', bindVideos);
+  setInterval(bindVideos, 1500);
+})();
     });
   });
 }
@@ -1187,7 +1211,7 @@ function makeCard(t, idx){
   card.innerHTML = `
     <div class="card-code" title="点击查看完整代码">
       ${t.video
-        ? `<video class="card-thumb" src="${esc(t.video)}" autoplay muted loop playsinline preload="metadata"></video><span class="card-thumb-cap">动态预览</span>`
+        ? `<video class="card-thumb" src="${esc(t.video)}" autoplay muted loop playsinline preload="auto"></video><span class="card-thumb-cap">动态预览</span>`
         : t.thumb
         ? `<img class="card-thumb" src="${esc(t.thumb)}" alt="${esc(t.title)}"><span class="card-thumb-cap">效果预览</span>`
         : `<pre><code>${hlCodePreview(t.code||"", t.language)}</code></pre>`}
