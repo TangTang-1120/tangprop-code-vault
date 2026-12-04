@@ -373,6 +373,13 @@ body.dark .an-skel{background:linear-gradient(90deg,#2a2e37 25%,#343944 37%,#2a2
 .an-swatches{display:flex;gap:10px;flex-wrap:wrap;max-width:520px}
 .an-sw{width:66px;text-align:center;font-size:9px;color:var(--ink-3);font-family:var(--mono)}
 .an-sw i{display:block;height:42px;border-radius:6px;margin-bottom:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+/* Arco 完整色板：14 组 × 10 档 */
+.an-palette{display:flex;flex-direction:column;gap:4px;width:100%;max-width:640px}
+.an-palette-row{display:flex;align-items:center;gap:8px}
+.an-palette-name{width:74px;flex:none;font-size:9.5px;font-family:var(--mono);color:var(--ink-2);text-align:right;white-space:nowrap}
+.an-palette-sw{display:flex;gap:2px;flex:1;min-width:0}
+.an-palette-sw i{flex:1;height:22px;min-width:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-family:var(--mono);font-style:normal;color:#fff;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.an-palette-sw i.lt{color:#4e5969}
 .an-shadows{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .an-shadow-box{width:72px;height:56px;background:var(--artboard);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-size:9px;font-family:var(--mono);color:var(--ink-3)}
 .an-radii{display:flex;gap:14px;flex-wrap:wrap}
@@ -648,6 +655,36 @@ body.dark .an-calendar-h{color:#e8eaed}
 
 const THEME_KEY = "codevault_theme";
 const SPEC_CATS = ["设计规范", "通用", "布局", "导航", "数据录入", "数据展示", "反馈"];
+
+/* ---------- Arco Design 官方色板（14 组 × 10 档，来源 arco.design/react/docs/palette） ---------- */
+const ARCO_PALETTE = [
+  {n:"red",        zh:"浪漫红", c:["#FFECE8","#FDCDC5","#FBACA3","#F98981","#F76560","#F53F3F","#CB272D","#A1151E","#770813","#4D000A"]},
+  {n:"orangered",  zh:"晚秋红", c:["#FFF3E8","#FDDDC3","#FCC59F","#FAAC7B","#F99057","#F77234","#CC5120","#A23511","#771F06","#4D0E00"]},
+  {n:"orange",     zh:"活力橙", c:["#FFF7E8","#FFE4BA","#FFCF8B","#FFB65D","#FF9A2E","#FF7D00","#D25F00","#A64500","#792E00","#4D1B00"]},
+  {n:"gold",       zh:"黄昏",   c:["#FFFCE8","#FDF4BF","#FCE996","#FADC6D","#F9CC45","#F7BA1E","#CC9213","#A26D0A","#774B04","#4D2D00"]},
+  {n:"yellow",     zh:"柠檬黄", c:["#FEFFE8","#FEFEBE","#FDFA94","#FCF26B","#FBE842","#FADC19","#CFAF0F","#A38408","#785D03","#4D3800"]},
+  {n:"lime",       zh:"新生绿", c:["#FCFFE8","#EDF8BB","#DCF190","#C9E968","#B5E241","#9FDB1D","#7EB712","#5F940A","#437004","#2A4D00"]},
+  {n:"green",      zh:"仙野绿", c:["#E8FFEA","#AFF0B5","#7BE188","#4CD263","#23C343","#00B42A","#009A29","#008026","#006622","#004D1C"]},
+  {n:"cyan",       zh:"碧涛青", c:["#E8FFFB","#B7F4EC","#89E9E0","#5EDFD6","#37D4CF","#14C9C9","#0DA5AA","#07828B","#03616C","#00424D"]},
+  {n:"blue",       zh:"海蔚蓝", c:["#E8F7FF","#C3E7FE","#9FD4FD","#7BC0FC","#57A9FB","#3491FA","#206CCF","#114BA3","#063078","#001A4D"]},
+  {n:"arcoblue",   zh:"极致蓝", c:["#E8F3FF","#BEDAFF","#94BFFF","#6AA1FF","#4080FF","#165DFF","#0E42D2","#072CA6","#031A79","#000D4D"]},
+  {n:"purple",     zh:"暗夜紫", c:["#F5E8FF","#DDBEF6","#C396ED","#A871E3","#8D4EDA","#722ED1","#551DB0","#3C108F","#27066E","#16004D"]},
+  {n:"pinkpurple", zh:"青春紫", c:["#FFE8FB","#F7BAEF","#F08EE6","#E865DF","#E13EDB","#D91AD9","#B010B6","#8A0993","#650370","#42004D"]},
+  {n:"magenta",    zh:"品红",   c:["#FFE8F1","#FDC2DB","#FB9DC7","#F979B7","#F754A8","#F5319D","#CB1E83","#A11069","#77064F","#4D0034"]},
+  {n:"gray",       zh:"中性灰", c:["#F7F8FA","#F2F3F5","#E5E6EB","#C9CDD4","#A9AEB8","#86909C","#6B7785","#4E5969","#272E3B","#1D2129"]}
+];
+/* 生成色板预览 HTML */
+function arcoPaletteHTML(){
+  return `<div class="an-palette">`+ARCO_PALETTE.map(g=>
+    `<div class="an-palette-row"><span class="an-palette-name">${g.n}</span><div class="an-palette-sw">`+
+    g.c.map((v,i)=>`<i class="${i<=4?"lt":""}" style="background:${v}" title="${g.n}-${i+1} ${v}">${i+1}</i>`).join("")+
+    `</div></div>`).join("")+`</div>`;
+}
+/* 生成完整 CSS 变量代码 */
+function arcoPaletteCSS(){
+  return `:root {\n`+ARCO_PALETTE.map(g=>
+    "  "+g.c.map((v,i)=>`--${g.n}-${i+1}: ${v};`).join("\n  ")).join("\n")+`\n}`;
+}
 
 /* ---------- 组件数据 ---------- */
 const COMPONENTS = [
@@ -1681,38 +1718,30 @@ export default () => (
 },
 /* ===== 通用 · 各大设计系统通用控件 ===== */
 {
-  id:"color",name:"色彩体系",en:"Color Palette",cat:"通用",artboard:"560×110",
-  tags:["品牌色","功能色","中性色","色阶"],
-  desc:"主流设计系统的色彩分层：品牌主色、成功 / 警告 / 错误功能色与中性灰阶，通常以 6–10 级色阶派生。",
-  preview:`<div class="an-swatches">
-    <div class="an-sw"><i style="background:#1677ff"></i>primary-6</div>
-    <div class="an-sw"><i style="background:#52c41a"></i>success</div>
-    <div class="an-sw"><i style="background:#faad14"></i>warning</div>
-    <div class="an-sw"><i style="background:#ff4d4f"></i>error</div>
-    <div class="an-sw"><i style="background:#8c8c8c"></i>text-3</div>
-    <div class="an-sw"><i style="background:#f0f0f0"></i>border</div>
-    <div class="an-sw"><i style="background:#1f1f1f"></i>text-1</div>
-  </div>`,
-  specs:[["品牌色","#1677ff · 10 级色阶"],["功能色","success / warning / error / info"],["中性色","12 级灰阶"],["语义","text / border / bg 分层"]],
-  measures:[{t:"callout",l:"20px",top:"10px",label:"主色 #1677ff"}],
-  code:`// Ant Design v5 Seed Token → 派生色阶
-const token = {
-  colorPrimary: '#1677ff',
-  colorSuccess: '#52c41a',
-  colorWarning: '#faad14',
-  colorError:   '#ff4d4f',
-  colorText:    'rgba(0,0,0,.88)',
-  colorBorder:  '#d9d9d9',
-};
-<ConfigProvider theme={{ token }}>{children}</ConfigProvider>`,
-  codeHtml:`:root{
-  --color-primary:#1677ff;
-  --color-success:#52c41a;
-  --color-warning:#faad14;
-  --color-error:#ff4d4f;
-  --color-text:#1f1f1f;
-  --color-border:#d9d9d9;
-}`
+  id:"color",name:"色彩体系",en:"Color Palette",cat:"通用",artboard:"640×420",
+  tags:["Arco","色板","14 组","10 档","HEX"],
+  desc:"抓取自 Arco Design 官方色板：13 组彩色 + 1 组中性灰，每组 10 档梯度，共 140 个 HEX 色值。通常把 6 号色作为主色（如 arcoblue-6 #165DFF）。亮色与暗黑模式各有一套色彩算法。",
+  preview:arcoPaletteHTML(),
+  specs:[["色板数量","13 彩色 + 1 灰 · 共 14 组"],["梯度","每组 10 档（1 浅 → 10 深）"],["主色","arcoblue-6 #165DFF"],["算法","动态梯度 · 亮/暗双模式"]],
+  measures:[{t:"callout",l:"20px",top:"10px",label:"14 组 × 10 档 = 140 色"}],
+  code:`// Arco Design 色板 Token（来源：arco.design/react/docs/palette）
+import { ConfigProvider } from '@arco-design/web-react';
+
+<ConfigProvider theme={{
+  token: {
+    colorPrimary: '#165DFF',   // arcoblue-6
+    colorSuccess: '#00B42A',   // green-6
+    colorWarning: '#F7BA1E',   // gold-6
+    colorError:   '#F53F3F',   // red-6
+    colorText:    '#1D2129',   // gray-10
+  },
+}}>{children}</ConfigProvider>
+
+// 取色：arcoblue-6 = #165DFF
+// 完整 140 色见 HTML / CSS 代码`,
+  codeHtml:`/* Arco Design 官方完整色板 · 140 色 */
+/* 来源：https://arco.design/react/docs/palette */
+${arcoPaletteCSS()}`
 },
 {
   id:"shadow",name:"阴影",en:"Elevation / Shadow",cat:"通用",artboard:"520×100",
