@@ -16,12 +16,18 @@
   --radius:16px; --shadow:0 1px 2px rgba(23,24,28,.04),0 8px 24px rgba(23,24,28,.06);
   --shadow-lg:0 4px 12px rgba(23,24,28,.08),0 24px 60px rgba(23,24,28,.14);
   --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-  --topbar-bg:rgba(247,248,250,.82); --code-bg:#16181d; --code-ink:#c9d1d9;
+  --topbar-bg:rgba(247,248,250,.82);
   --overlay-bg:rgba(23,24,28,.45); --toast-bg:#22242b; --toast-ink:#ffffff;
+  /* 代码区（浅色主题：GitHub Light 风格） */
+  --code-bg:#f6f8fa; --code-ink:#24292f; --code-head:#eef1f4; --code-line:#d0d7de;
+  --scroll-thumb:#c6d0da;
+  --tk-kw:#cf222e; --tk-str:#0a3069; --tk-num:#0550ae; --tk-com:#6e7781;
+  --tk-tag:#116329; --tk-attr:#8250df; --tk-fn:#8250df;
+  --copy-bg:rgba(27,31,36,.06); --copy-hover:rgba(27,31,36,.12); --copy-ok:#1a9e6c;
   /* 控件库专用 */
   --canvas:#eceef2; --artboard:#ffffff; --dot:rgba(23,24,28,.10);
   --measure:#c026d3; --measure-soft:rgba(192,38,211,.12);
-  --sel:#52B6FB; --code-head:#1f2229; --code-line:#2a2e37;
+  --sel:#52B6FB;
 }
 body.dark{
   --bg:#14161a; --bg-soft:#1d2026; --card:#1c1f25;
@@ -30,11 +36,17 @@ body.dark{
   --danger:#f06a6a; --danger-soft:#3a2226; --ok:#3ecf8e;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
   --shadow-lg:0 4px 12px rgba(0,0,0,.4),0 24px 60px rgba(0,0,0,.5);
-  --topbar-bg:rgba(20,22,26,.85); --code-bg:#0f1115; --code-ink:#c9d1d9;
+  --topbar-bg:rgba(20,22,26,.85);
   --overlay-bg:rgba(0,0,0,.6); --toast-bg:#2a2e37; --toast-ink:#fff;
+  /* 代码区（深色主题：GitHub Dark 风格） */
+  --code-bg:#0f1115; --code-ink:#c9d1d9; --code-head:#191b21; --code-line:#23262e;
+  --scroll-thumb:#3a3f4a;
+  --tk-kw:#ff7b72; --tk-str:#a5d6ff; --tk-num:#79c0ff; --tk-com:#8b949e;
+  --tk-tag:#7ee787; --tk-attr:#d2a8ff; --tk-fn:#d2a8ff;
+  --copy-bg:rgba(255,255,255,.08); --copy-hover:rgba(255,255,255,.16); --copy-ok:#4ade80;
   --canvas:#101216; --artboard:#1c1f25; --dot:rgba(255,255,255,.09);
   --measure:#e879f9; --measure-soft:rgba(232,121,249,.14);
-  --sel:#52B6FB; --code-head:#191b21; --code-line:#23262e;
+  --sel:#52B6FB;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -163,7 +175,7 @@ a{color:inherit;text-decoration:none}
 .code-fold summary{
   list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;
   padding:11px 20px;font-size:12px;font-weight:700;color:var(--ink-2);
-  background:var(--bg-soft);transition:.15s;user-select:none;
+  background:var(--code-head);transition:.15s;user-select:none;
 }
 .code-fold summary::-webkit-details-marker{display:none}
 .code-fold summary:hover{color:var(--accent-ink);background:var(--accent-soft)}
@@ -171,20 +183,20 @@ a{color:inherit;text-decoration:none}
 .code-fold[open] summary .chev{transform:rotate(90deg)}
 .code-fold summary .lbl{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--ink-3);font-family:var(--mono);display:flex;align-items:center;gap:5px}
 .code-fold summary .lbl .ic{width:12px;height:12px}
-.code-tabs{display:flex;gap:0;border-top:1px solid var(--line);background:var(--bg-soft);padding:0 16px}
+.code-tabs{display:flex;gap:0;border-top:1px solid var(--line);background:var(--code-head);padding:0 16px}
 .code-tab{font-size:11.5px;font-weight:700;color:var(--ink-3);padding:10px 14px;border-bottom:2px solid transparent;transition:.15s}
 .code-tab:hover{color:var(--ink-2)}
 .code-tab.active{color:var(--accent-ink);border-bottom-color:var(--accent)}
 .code-block{position:relative;background:var(--code-bg);overflow:hidden}
 .code-block pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.65;color:var(--code-ink);max-height:290px}
 .code-block pre::-webkit-scrollbar{height:7px;width:7px}
-.code-block pre::-webkit-scrollbar-thumb{background:#3a3f4a;border-radius:4px}
-.copy-code{position:absolute;top:10px;right:12px;font-size:10.5px;font-weight:700;color:var(--code-ink);background:rgba(255,255,255,.08);border-radius:6px;padding:5px 9px;opacity:.75;transition:.15s}
-.copy-code:hover{opacity:1;background:rgba(255,255,255,.16)}
-.copy-code.ok{color:#4ade80}
-/* 代码高亮 */
-.tk-kw{color:#ff7b72}.tk-str{color:#a5d6ff}.tk-num{color:#79c0ff}.tk-com{color:#8b949e;font-style:italic}
-.tk-tag{color:#7ee787}.tk-attr{color:#d2a8ff}.tk-fn{color:#d2a8ff}
+.code-block pre::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:4px}
+.copy-code{position:absolute;top:10px;right:12px;font-size:10.5px;font-weight:700;color:var(--code-ink);background:var(--copy-bg);border-radius:6px;padding:5px 9px;opacity:.75;transition:.15s}
+.copy-code:hover{opacity:1;background:var(--copy-hover)}
+.copy-code.ok{color:var(--copy-ok)}
+/* 代码高亮（随主题变化） */
+.tk-kw{color:var(--tk-kw)}.tk-str{color:var(--tk-str)}.tk-num{color:var(--tk-num)}.tk-com{color:var(--tk-com);font-style:italic}
+.tk-tag{color:var(--tk-tag)}.tk-attr{color:var(--tk-attr)}.tk-fn{color:var(--tk-fn)}
 
 /* ============ 资源导航 ============ */
 .res-group{margin:30px 0 20px}
@@ -2469,19 +2481,20 @@ function toast(msg){
 }
 
 function codeHighlight(code,type){
-  let s=esc(code);
+  const s=esc(code);
+  /* 单次扫描分词，避免后续正则命中前面注入的 <span> 导致代码损坏 */
   if(type==="jsx"){
-    s=s.replace(/(\/\/[^\n]*)/g,'<span class="tk-com">$1</span>')
-       .replace(/(&quot;[^&]*?&quot;|'[^']*?')/g,'<span class="tk-str">$1</span>')
-       .replace(/\b(import|from|export|default|const|return|function|new|type)\b/g,'<span class="tk-kw">$1</span>')
-       .replace(/(<\/?[A-Z][A-Za-z]*|<\/?[a-z][a-z-]*)/g,'<span class="tk-tag">$1</span>');
-  }else{
-    s=s.replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)/g,'<span class="tk-com">$1</span>')
-       .replace(/(&quot;[^&]*?&quot;|'[^']*?')/g,'<span class="tk-str">$1</span>')
-       .replace(/([.#][a-zA-Z][\w-]*)/g,'<span class="tk-tag">$1</span>')
-       .replace(/\b(background|border|color|height|width|padding|margin|display|flex|font-size|border-radius)\b/g,'<span class="tk-attr">$1</span>');
+    return s.replace(/(\/\/[^\n]*)|("[^"\n]*"|'[^'\n]*')|(&lt;\/?[A-Za-z][\w-]*)|(\b(?:import|from|export|default|const|return|function|new|type)\b)/g,
+      (m,com,str,tag,kw)=> com?`<span class="tk-com">${com}</span>`
+        : str?`<span class="tk-str">${str}</span>`
+        : tag?`<span class="tk-tag">${tag}</span>`
+        : kw?`<span class="tk-kw">${kw}</span>`:m);
   }
-  return s;
+  return s.replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("[^"\n]*"|'[^'\n]*')|([.#][a-zA-Z][\w-]*)|(\b(?:background|border|color|height|width|padding|margin|display|flex|font-size|border-radius)\b)/g,
+    (m,com,str,sel,attr)=> com?`<span class="tk-com">${com}</span>`
+      : str?`<span class="tk-str">${str}</span>`
+      : sel?`<span class="tk-tag">${sel}</span>`
+      : attr?`<span class="tk-attr">${attr}</span>`:m);
 }
 
 let activeCat="all", query="", measuresOn=false;
