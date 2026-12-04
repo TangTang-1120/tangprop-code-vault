@@ -378,8 +378,10 @@ body.dark .an-skel{background:linear-gradient(90deg,#2a2e37 25%,#343944 37%,#2a2
 .an-palette-row{display:flex;align-items:center;gap:8px}
 .an-palette-name{width:74px;flex:none;font-size:9.5px;font-family:var(--mono);color:var(--ink-2);text-align:right;white-space:nowrap}
 .an-palette-sw{display:flex;gap:2px;flex:1;min-width:0}
-.an-palette-sw i{flex:1;height:22px;min-width:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-family:var(--mono);font-style:normal;color:#fff;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.an-palette-sw i{flex:1;height:22px;min-width:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-family:var(--mono);font-style:normal;color:#fff;border-radius:2px;cursor:pointer;transition:transform .12s,outline-color .12s;outline:2px solid transparent;outline-offset:-2px}
 .an-palette-sw i.lt{color:#4e5969}
+.an-palette-sw i:hover{transform:scaleY(1.25);outline-color:var(--ink);z-index:2;position:relative}
+.an-palette-sw i.picked{outline-color:var(--accent);transform:scaleY(1.25);z-index:2;position:relative}
 .an-shadows{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .an-shadow-box{width:72px;height:56px;background:var(--artboard);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-size:9px;font-family:var(--mono);color:var(--ink-3)}
 .an-radii{display:flex;gap:14px;flex-wrap:wrap}
@@ -677,7 +679,7 @@ const ARCO_PALETTE = [
 function arcoPaletteHTML(){
   return `<div class="an-palette">`+ARCO_PALETTE.map(g=>
     `<div class="an-palette-row"><span class="an-palette-name">${g.n}</span><div class="an-palette-sw">`+
-    g.c.map((v,i)=>`<i class="${i<=4?"lt":""}" style="background:${v}" title="${g.n}-${i+1} ${v}">${i+1}</i>`).join("")+
+    g.c.map((v,i)=>`<i class="${i<=4?"lt":""}" style="background:${v}" data-hex="${v}" data-name="${g.n}-${i+1}" title="点击复制 ${g.n}-${i+1} · ${v}">${i+1}</i>`).join("")+
     `</div></div>`).join("")+`</div>`;
 }
 /* 生成完整 CSS 变量代码 */
@@ -1720,7 +1722,7 @@ export default () => (
 {
   id:"color",name:"色彩体系",en:"Color Palette",cat:"通用",artboard:"640×420",
   tags:["Arco","色板","14 组","10 档","HEX"],
-  desc:"抓取自 Arco Design 官方色板：13 组彩色 + 1 组中性灰，每组 10 档梯度，共 140 个 HEX 色值。通常把 6 号色作为主色（如 arcoblue-6 #165DFF）。亮色与暗黑模式各有一套色彩算法。",
+  desc:"抓取自 Arco Design 官方色板：13 组彩色 + 1 组中性灰，每组 10 档梯度，共 140 个 HEX 色值。点击任意色块可直接复制该色值。通常把 6 号色作为主色（如 arcoblue-6 #165DFF）。亮色与暗黑模式各有一套色彩算法。",
   preview:arcoPaletteHTML(),
   specs:[["色板数量","13 彩色 + 1 灰 · 共 14 组"],["梯度","每组 10 档（1 浅 → 10 深）"],["主色","arcoblue-6 #165DFF"],["算法","动态梯度 · 亮/暗双模式"]],
   measures:[{t:"callout",l:"20px",top:"10px",label:"14 组 × 10 档 = 140 色"}],
@@ -2657,6 +2659,15 @@ function bindCards(){
     copy(c.code);
     if(b.classList.contains("copy-code")){b.textContent="已复制";b.classList.add("ok");setTimeout(()=>{b.textContent="复制";b.classList.remove("ok")},1600)}
     else toast("已复制 "+c.en+" 的 React 代码");
+  }));
+  /* 色板：点击色块复制 HEX 色值 */
+  document.querySelectorAll(".an-palette-sw i[data-hex]").forEach(sw=>sw.addEventListener("click",()=>{
+    const hex=sw.dataset.hex,name=sw.dataset.name;
+    copy(hex);
+    document.querySelectorAll(".an-palette-sw i.picked").forEach(x=>x.classList.remove("picked"));
+    sw.classList.add("picked");
+    setTimeout(()=>sw.classList.remove("picked"),1400);
+    toast("已复制 "+name+" · "+hex);
   }));
 }
 
