@@ -373,15 +373,19 @@ body.dark .an-skel{background:linear-gradient(90deg,#2a2e37 25%,#343944 37%,#2a2
 .an-swatches{display:flex;gap:10px;flex-wrap:wrap;max-width:520px}
 .an-sw{width:66px;text-align:center;font-size:9px;color:var(--ink-3);font-family:var(--mono)}
 .an-sw i{display:block;height:42px;border-radius:6px;margin-bottom:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-/* Arco 完整色板：14 组 × 10 档 */
-.an-palette{display:flex;flex-direction:column;gap:4px;width:100%;max-width:640px}
-.an-palette-row{display:flex;align-items:center;gap:8px}
-.an-palette-name{width:74px;flex:none;font-size:9.5px;font-family:var(--mono);color:var(--ink-2);text-align:right;white-space:nowrap}
-.an-palette-sw{display:flex;gap:2px;flex:1;min-width:0}
-.an-palette-sw i{flex:1;height:22px;min-width:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-family:var(--mono);font-style:normal;color:#fff;border-radius:2px;cursor:pointer;transition:transform .12s,outline-color .12s;outline:2px solid transparent;outline-offset:-2px}
-.an-palette-sw i.lt{color:#4e5969}
-.an-palette-sw i:hover{transform:scaleY(1.25);outline-color:var(--ink);z-index:2;position:relative}
-.an-palette-sw i.picked{outline-color:var(--accent);transform:scaleY(1.25);z-index:2;position:relative}
+/* Arco 完整色板：竖向色柱排版（每列一个色系 · 10 档纵向色条） */
+.an-palette{display:grid;grid-template-columns:repeat(7,minmax(88px,1fr));gap:16px 12px;width:100%;max-width:900px}
+.an-pal-col{display:flex;flex-direction:column;min-width:0}
+.an-pal-title{font-size:11px;font-weight:800;color:var(--ink);text-align:center;margin-bottom:9px;line-height:1.3}
+.an-pal-title span{display:block;font-size:9px;color:var(--ink-3);font-weight:600;margin-top:2px}
+.an-pal-bar{height:30px;display:flex;align-items:center;padding:0 10px;font-size:10px;font-family:var(--mono);font-weight:600;color:#fff;cursor:pointer;transition:transform .12s,outline-color .12s;outline:2px solid transparent;outline-offset:-2px;white-space:nowrap}
+.an-pal-bar:first-of-type{border-radius:5px 5px 0 0}
+.an-pal-bar:last-of-type{border-radius:0 0 5px 5px}
+.an-pal-bar.lt{color:#3a4150}
+.an-pal-bar.key{font-weight:800}
+.an-pal-bar:hover{transform:translateX(3px);outline-color:var(--ink);z-index:2;position:relative}
+.an-pal-bar.picked{outline-color:var(--accent);transform:translateX(3px);z-index:2;position:relative}
+@media(max-width:640px){.an-palette{grid-template-columns:repeat(4,minmax(76px,1fr));gap:14px 8px}.an-pal-bar{height:28px;padding:0 7px;font-size:9px}}
 .an-shadows{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .an-shadow-box{width:72px;height:56px;background:var(--artboard);border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-size:9px;font-family:var(--mono);color:var(--ink-3)}
 .an-radii{display:flex;gap:14px;flex-wrap:wrap}
@@ -675,12 +679,13 @@ const ARCO_PALETTE = [
   {n:"magenta",    zh:"品红",   c:["#FFE8F1","#FDC2DB","#FB9DC7","#F979B7","#F754A8","#F5319D","#CB1E83","#A11069","#77064F","#4D0034"]},
   {n:"gray",       zh:"中性灰", c:["#F7F8FA","#F2F3F5","#E5E6EB","#C9CDD4","#A9AEB8","#86909C","#6B7785","#4E5969","#272E3B","#1D2129"]}
 ];
-/* 生成色板预览 HTML */
+/* 生成色板预览 HTML：竖向色柱（每列一个色系 · 10 档纵向色条） */
 function arcoPaletteHTML(){
+  const enName={red:"Red",orangered:"Orange Red",orange:"Orange",gold:"Gold",yellow:"Yellow",lime:"Lime",green:"Green",cyan:"Cyan",blue:"Blue",arcoblue:"Arco Blue",purple:"Purple",pinkpurple:"Pink Purple",magenta:"Magenta",gray:"Gray"};
   return `<div class="an-palette">`+ARCO_PALETTE.map(g=>
-    `<div class="an-palette-row"><span class="an-palette-name">${g.n}</span><div class="an-palette-sw">`+
-    g.c.map((v,i)=>`<i class="${i<=4?"lt":""}" style="background:${v}" data-hex="${v}" data-name="${g.n}-${i+1}" title="点击复制 ${g.n}-${i+1} · ${v}">${i+1}</i>`).join("")+
-    `</div></div>`).join("")+`</div>`;
+    `<div class="an-pal-col"><div class="an-pal-title">${enName[g.n]||g.n}<span>${g.zh}</span></div>`+
+    g.c.map((v,i)=>`<div class="an-pal-bar ${i<=4?"lt":""} ${i===5?"key":""}" style="background:${v}" data-hex="${v}" data-name="${g.n}-${i+1}" title="点击复制 ${g.n}-${i+1} · ${v}">${g.n}-${i+1}</div>`).join("")+
+    `</div>`).join("")+`</div>`;
 }
 /* 生成完整 CSS 变量代码 */
 function arcoPaletteCSS(){
@@ -1720,7 +1725,7 @@ export default () => (
 },
 /* ===== 通用 · 各大设计系统通用控件 ===== */
 {
-  id:"color",name:"色彩体系",en:"Color Palette",cat:"通用",artboard:"640×420",
+  id:"color",name:"色彩体系",en:"Color Palette",cat:"通用",artboard:"900×420",
   tags:["Arco","色板","14 组","10 档","HEX"],
   desc:"抓取自 Arco Design 官方色板：13 组彩色 + 1 组中性灰，每组 10 档梯度，共 140 个 HEX 色值。点击任意色块可直接复制该色值。通常把 6 号色作为主色（如 arcoblue-6 #165DFF）。亮色与暗黑模式各有一套色彩算法。",
   preview:arcoPaletteHTML(),
@@ -2661,10 +2666,10 @@ function bindCards(){
     else toast("已复制 "+c.en+" 的 React 代码");
   }));
   /* 色板：点击色块复制 HEX 色值 */
-  document.querySelectorAll(".an-palette-sw i[data-hex]").forEach(sw=>sw.addEventListener("click",()=>{
+  document.querySelectorAll(".an-pal-bar[data-hex]").forEach(sw=>sw.addEventListener("click",()=>{
     const hex=sw.dataset.hex,name=sw.dataset.name;
     copy(hex);
-    document.querySelectorAll(".an-palette-sw i.picked").forEach(x=>x.classList.remove("picked"));
+    document.querySelectorAll(".an-pal-bar.picked").forEach(x=>x.classList.remove("picked"));
     sw.classList.add("picked");
     setTimeout(()=>sw.classList.remove("picked"),1400);
     toast("已复制 "+name+" · "+hex);
