@@ -511,8 +511,10 @@ body.dark .an-calendar-h{color:#e8eaed}
 .an-popconfirm-card .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .an-popconfirm-card .acts .an-btn{height:24px;padding:0 8px;font-size:11px}
 
-/* ============ 移动端主 Tab（桌面隐藏） ============ */
-.mobile-tabs{display:none}
+/* ============ 移动端分类抽屉（桌面隐藏） ============ */
+.btn-menu{display:none}
+.drawer-head{display:none}
+.drawer-mask{display:none}
 
 /* ============ 响应式 ============ */
 @media(max-width:980px){
@@ -527,54 +529,51 @@ body.dark .an-calendar-h{color:#e8eaed}
   .topbar-actions .btn span{display:none}
   .topbar-actions .btn svg{width:17px;height:17px}
   #themeIcon{width:17px;height:17px}
+  /* 汉堡按钮：仅手机显示 */
+  .btn-menu{display:inline-flex}
 
-  /* 主 Tab：吸顶、横向滚动、可点击 */
-  .mobile-tabs{
-    display:flex;position:sticky;top:0;z-index:55;
-    gap:6px;padding:9px 14px;overflow-x:auto;flex-wrap:nowrap;
-    background:var(--topbar-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    border-bottom:1px solid var(--line);
-    scrollbar-width:none;-webkit-overflow-scrolling:touch;
-  }
-  .mobile-tabs::-webkit-scrollbar{display:none}
-  .mtab{
-    display:inline-flex;align-items:center;gap:5px;flex:none;
-    padding:8px 13px;border-radius:999px;font-size:13px;font-weight:700;
-    color:var(--ink-2);background:var(--card);border:1px solid var(--line);
-    white-space:nowrap;transition:.16s;min-height:36px;
-  }
-  .mtab .cnt{font-size:10px;font-family:var(--mono);opacity:.65}
-  .mtab.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 10px rgba(82,182,251,.35)}
-  .mtab.active .cnt{opacity:.9}
-  .mtab:active{transform:scale(.96)}
-
-  /* 侧栏：手机上收起为折叠的细分筛选面板 */
+  /* 布局：侧栏改为滑出抽屉，不占网格 */
   .shell{grid-template-columns:1fr}
+  .drawer-mask{
+    display:block;position:fixed;inset:0;z-index:90;
+    background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  body.drawer-open .drawer-mask{opacity:1;pointer-events:auto}
   .sidebar{
-    position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);
-    padding:12px 14px 14px;background:var(--card);
+    position:fixed;top:0;left:0;bottom:0;z-index:95;
+    width:min(82vw,320px);height:100vh;overflow-y:auto;
+    transform:translateX(-102%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+    border-right:1px solid var(--line);border-bottom:0;
+    padding:16px 14px 40px;background:var(--card);box-shadow:var(--shadow-lg);
   }
+  body.drawer-open .sidebar{transform:translateX(0)}
+  /* 抽屉头部 */
+  .drawer-head{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:15px;font-weight:800;color:var(--ink);
+    padding:2px 6px 14px;margin-bottom:6px;border-bottom:1px solid var(--line);
+  }
+  .drawer-head button{padding:5px;border-radius:8px;color:var(--ink-2)}
+  .drawer-head button:hover{background:var(--bg-soft)}
+  .drawer-head button svg{width:18px;height:18px}
+
+  /* 抽屉内导航：纵向列表 */
+  .sidebar{display:block}
   .side-title{
-    display:inline-flex;align-items:center;gap:4px;
-    margin:0 12px 0 0;padding:6px 0;font-size:11.5px;cursor:pointer;user-select:none;
-    letter-spacing:.2px;color:var(--ink-2);font-weight:700;
+    display:block;margin:18px 0 8px;padding:0 6px;
+    font-size:10.5px;letter-spacing:1.2px;color:var(--ink-3);text-transform:uppercase;font-weight:800;
   }
-  .side-title::after{content:"▾";font-size:9px;color:var(--ink-3);transition:transform .2s}
-  .side-title.collapsed::after{transform:rotate(-90deg)}
-  .sidebar{display:flex;flex-wrap:wrap;align-items:center}
-  .nav-row{order:9;width:100%}
-  .side-title + .nav-row{margin-top:9px}
-  .side-title.collapsed + .nav-row{display:none}
-  .nav-row{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .nav-row::-webkit-scrollbar{display:none}
+  .side-title::after{display:none}
+  .side-title:first-of-type{margin-top:8px}
+  .nav-row{display:flex;flex-direction:column;gap:3px;overflow:visible;padding:0}
+  .side-title + .nav-row{margin-top:0}
+  .side-title.collapsed + .nav-row{display:flex}
   .nav-item{
-    width:auto;white-space:nowrap;flex:none;padding:7px 11px;font-size:12px;
-    border:1px solid var(--line);background:var(--bg);min-height:33px;
+    width:100%;text-align:left;padding:10px 12px;font-size:13.5px;min-height:42px;
+    border:1px solid transparent;background:transparent;border-radius:10px;
   }
-  .nav-item.active{border-color:var(--accent)}
-  /* 主 Tab 选中态与细分筛选同步 */
-  .nav-item.sync-hidden{display:none}
+  .nav-item .count{margin-left:auto}
+  .nav-item.active{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent;font-weight:700}
 
   .main{padding:0 16px 70px}
   .hero{padding:28px 0 20px;margin-bottom:18px}
@@ -594,8 +593,6 @@ body.dark .an-calendar-h{color:#e8eaed}
   .topbar{padding:8px 11px}
   .brand-logo{height:21px}
   .brand-badge{font-size:9px;padding:2px 6px}
-  .mobile-tabs{padding:8px 11px}
-  .mtab{font-size:12px;padding:7px 11px}
   .hero h1{font-size:24px}
   .main{padding:0 13px 70px}
 }
@@ -611,6 +608,9 @@ body.dark .an-calendar-h{color:#e8eaed}
     <span class="brand-badge">UI 控件库</span>
   </a>
   <div class="topbar-actions">
+    <button class="btn btn-ghost btn-menu" id="btnMenu" title="打开分类导航" aria-label="打开分类导航">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
     <button class="btn btn-ghost" id="btnBack" title="返回模板库">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
       <span>返回模板库</span>
@@ -622,11 +622,17 @@ body.dark .an-calendar-h{color:#e8eaed}
   </div>
 </header>
 
-<!-- 移动端主 Tab（桌面隐藏）：全部 / 6 大分类 / 资源 -->
-<nav class="mobile-tabs" id="mobileTabs" aria-label="组件分类 tab"></nav>
+<!-- 移动端分类导航抽屉：遮罩 + 侧栏（桌面隐藏） -->
+<div class="drawer-mask" id="drawerMask"></div>
 
 <div class="shell">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
+    <div class="drawer-head">
+      <span>分类导航</span>
+      <button id="btnCloseDrawer" aria-label="关闭分类导航">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
     <div class="side-title">设计规范</div>
     <div class="nav-row" id="navSpec"></div>
     <div class="side-title">组件分类</div>
@@ -2511,23 +2517,19 @@ function catCount(cat){
   return COMPONENTS.filter(c=>c.cat===cat).length;
 }
 
-/* 统一设置选中分类，同步桌面侧栏 + 移动端 Tab */
+/* 抽屉开关 */
+function openDrawer(){document.body.classList.add("drawer-open")}
+function closeDrawer(){document.body.classList.remove("drawer-open")}
+
+/* 统一设置选中分类，同步侧栏高亮 */
 function setActive(cat){
   activeCat=cat;
-  // 侧栏高亮（设计规范分组用 __design__ 时不高亮单个，交给 tab）
   document.querySelectorAll(".nav-item").forEach(x=>{
     x.classList.toggle("active", x.dataset.cat===cat || (cat==="__design__"&&DESIGN_CATS.includes(x.dataset.cat)));
   });
-  // 移动 Tab 高亮：具体设计规范项归并到 __design__
-  const tabCat=DESIGN_CATS.includes(cat)?"__design__":cat;
-  document.querySelectorAll(".mtab").forEach(x=>x.classList.toggle("active",x.dataset.cat===tabCat));
-  // 让选中的 Tab 滚入可视区
-  const activeTab=document.querySelector(".mtab.active");
-  if(activeTab&&activeTab.scrollIntoView){
-    try{activeTab.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"})}catch(e){}
-  }
   render();
   window.scrollTo({top:0,behavior:"smooth"});
+  closeDrawer(); // 选中后自动收起抽屉
 }
 
 function renderNav(){
@@ -2542,24 +2544,6 @@ function renderNav(){
   document.getElementById("navRes").innerHTML=
     `<button class="nav-item" data-cat="__resources__">${ICON_LINK}资源导航<span class="count">${catCount("__resources__")}</span></button>`;
   document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>setActive(b.dataset.cat)));
-
-  /* 移动端主 Tab：全部 / 设计规范 / 6 大分类 / 资源 */
-  const mobileTabs=[
-    {cat:"all",label:"全部"},
-    {cat:"__design__",label:"设计规范"},
-    ...normalCats.map(c=>({cat:c,label:c})),
-    {cat:"__resources__",label:"资源"}
-  ];
-  document.getElementById("mobileTabs").innerHTML=mobileTabs.map(t=>
-    `<button class="mtab" data-cat="${t.cat}">${t.label}<span class="cnt">${catCount(t.cat)}</span></button>`
-  ).join("");
-  document.querySelectorAll(".mtab").forEach(b=>b.addEventListener("click",()=>setActive(b.dataset.cat)));
-
-  /* 侧栏分组标题：移动端点击折叠 / 展开 */
-  document.querySelectorAll(".side-title").forEach(t=>{
-    if(window.matchMedia("(max-width:980px)").matches)t.classList.add("collapsed");
-    t.addEventListener("click",()=>{if(window.matchMedia("(max-width:980px)").matches)t.classList.toggle("collapsed")});
-  });
 
   setActive("all");
 }
@@ -2718,6 +2702,12 @@ document.getElementById("btnTheme").addEventListener("click",()=>{
   try{localStorage.setItem(THEME_KEY,JSON.stringify(dark))}catch(e){}
 });
 document.getElementById("btnBack").addEventListener("click",()=>{location.href="index.html"});
+
+/* ---------- 分类抽屉 ---------- */
+document.getElementById("btnMenu").addEventListener("click",openDrawer);
+document.getElementById("btnCloseDrawer").addEventListener("click",closeDrawer);
+document.getElementById("drawerMask").addEventListener("click",closeDrawer);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
 
 /* ---------- 交互 ---------- */
 document.getElementById("btnMeasure").addEventListener("click",e=>{
