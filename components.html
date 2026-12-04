@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TangProp · UI 控件库</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta name="theme-color" content="#52B6FB">
+<style>
+/* ============ 复用主站主题变量 ============ */
+:root{
+  --bg:#f7f8fa; --bg-soft:#eef0f4; --card:#ffffff;
+  --ink:#17181c; --ink-2:#5b6270; --ink-3:#9aa1ad; --line:#e5e8ee;
+  --accent:#52B6FB; --accent-soft:#e6f4fe; --accent-ink:#0e79c4; --accent-hover:#2fa4f0;
+  --danger:#d64545; --danger-soft:#fdeaea; --ok:#1a9e6c;
+  --radius:16px; --shadow:0 1px 2px rgba(23,24,28,.04),0 8px 24px rgba(23,24,28,.06);
+  --shadow-lg:0 4px 12px rgba(23,24,28,.08),0 24px 60px rgba(23,24,28,.14);
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --topbar-bg:rgba(247,248,250,.82); --code-bg:#16181d; --code-ink:#c9d1d9;
+  --overlay-bg:rgba(23,24,28,.45); --toast-bg:#22242b; --toast-ink:#ffffff;
+  /* 控件库专用 */
+  --canvas:#eceef2; --artboard:#ffffff; --dot:rgba(23,24,28,.10);
+  --measure:#c026d3; --measure-soft:rgba(192,38,211,.12);
+  --sel:#52B6FB; --code-head:#1f2229; --code-line:#2a2e37;
+}
+body.dark{
+  --bg:#14161a; --bg-soft:#1d2026; --card:#1c1f25;
+  --ink:#e8eaed; --ink-2:#a8afbc; --ink-3:#737b8a; --line:#2c3038;
+  --accent:#52B6FB; --accent-soft:#1a3346; --accent-ink:#7cc9ff; --accent-hover:#2fa4f0;
+  --danger:#f06a6a; --danger-soft:#3a2226; --ok:#3ecf8e;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  --shadow-lg:0 4px 12px rgba(0,0,0,.4),0 24px 60px rgba(0,0,0,.5);
+  --topbar-bg:rgba(20,22,26,.85); --code-bg:#0f1115; --code-ink:#c9d1d9;
+  --overlay-bg:rgba(0,0,0,.6); --toast-bg:#2a2e37; --toast-ink:#fff;
+  --canvas:#101216; --artboard:#1c1f25; --dot:rgba(255,255,255,.09);
+  --measure:#e879f9; --measure-soft:rgba(232,121,249,.14);
+  --sel:#52B6FB; --code-head:#191b21; --code-line:#23262e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent-soft);color:var(--accent-ink)}
+
+/* ============ 顶栏 ============ */
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 30px;background:var(--topbar-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{height:28px;width:auto;display:block}
+.brand-divider{width:1px;height:20px;background:var(--line)}
+.brand-sub{font-size:13px;color:var(--ink-2);font-weight:600;letter-spacing:.2px}
+.brand-badge{font-size:11px;font-weight:700;color:#fff;background:linear-gradient(120deg,#52b6fb,#2f9bee);padding:3px 9px;border-radius:999px;letter-spacing:.4px}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;transition:all .18s ease}
+.btn svg{width:15px;height:15px}
+.btn-ghost{color:var(--ink-2)}
+.btn-ghost:hover{background:var(--bg-soft);color:var(--ink)}
+.btn-outline{border:1px solid var(--line);color:var(--ink-2);background:var(--card)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(82,182,251,.4)}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}
+
+/* ============ 布局骨架 ============ */
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);max-width:1500px;margin:0 auto;min-height:calc(100vh - 57px)}
+.sidebar{position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;border-right:1px solid var(--line);padding:22px 14px 40px;background:var(--bg)}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.side-title{font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:var(--ink-3);text-transform:uppercase;padding:0 10px;margin:16px 0 8px}
+.side-title:first-child{margin-top:0}
+.nav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border-radius:9px;font-size:13px;color:var(--ink-2);transition:.15s;margin-bottom:2px}
+.nav-item:hover{background:var(--bg-soft);color:var(--ink)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.nav-item .ic{width:17px;height:17px;flex:none;opacity:.85}
+.nav-item .count{margin-left:auto;font-size:10.5px;color:var(--ink-3);font-family:var(--mono)}
+.nav-item.active .count{color:var(--accent-ink)}
+.main{padding:0 34px 90px;min-width:0}
+
+/* ============ Hero ============ */
+.hero{padding:46px 0 26px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.hero h1{font-size:34px;font-weight:800;letter-spacing:-.6px;line-height:1.25}
+.hero h1 em{font-style:normal;background:linear-gradient(120deg,#52b6fb,#2f9bee 55%,#5b7bf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin-top:12px;font-size:14px;color:var(--ink-2);line-height:1.75;max-width:760px}
+.hero .lead b{color:var(--ink);font-weight:700}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.meta-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.meta-chip i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.meta-chip.meas i{background:var(--measure)}
+
+/* ============ 工具条 ============ */
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.search{position:relative;flex:1;min-width:240px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--ink-3)}
+.search input{width:100%;padding:10px 14px 10px 40px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;outline:none;transition:.15s}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink-2);padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);transition:.15s;white-space:nowrap}
+.toggle:hover{border-color:var(--accent)}
+.toggle.on{color:var(--measure);border-color:var(--measure);background:var(--measure-soft)}
+.toggle .sw{width:28px;height:16px;border-radius:999px;background:var(--line);position:relative;transition:.2s;flex:none}
+.toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on .sw{background:var(--measure)}
+.toggle.on .sw::after{transform:translateX(12px)}
+
+/* ============ 分区 ============ */
+.section-head{display:flex;align-items:baseline;gap:12px;margin:34px 0 16px}
+.section-head h2{font-size:19px;font-weight:800;letter-spacing:-.2px}
+.section-head .en{font-size:12px;color:var(--ink-3);font-family:var(--mono)}
+.section-head .line{flex:1;height:1px;background:var(--line)}
+.section-head .n{font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+
+/* ============ 组件卡片 ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:22px;animation:cardIn .35s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-head .names{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.card-head h3{font-size:15px;font-weight:800}
+.card-head .en{font-size:12px;color:var(--ink-3);font-family:var(--mono)}
+.card-head .tag{font-size:10.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:3px 8px;border-radius:6px}
+.card-head .spacer{flex:1}
+.card-head .desc{font-size:12px;color:var(--ink-2);width:100%;line-height:1.6}
+.mini-btn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-2);padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);transition:.15s}
+.mini-btn:hover{color:var(--accent-ink);border-color:var(--accent)}
+.mini-btn svg{width:13px;height:13px}
+
+/* ============ Sketch 画板 ============ */
+.canvas{background:var(--canvas);padding:26px 26px 40px;position:relative;overflow-x:auto;
+  background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:16px 16px}
+.board-wrap{position:relative;display:inline-block;min-width:100%}
+.board-label{position:absolute;top:-19px;left:0;font-size:10px;font-family:var(--mono);font-weight:600;color:var(--ink-3);letter-spacing:.2px;white-space:nowrap}
+.board{position:relative;background:var(--artboard);border:1px solid var(--line);border-radius:2px;min-height:120px;padding:34px 30px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:18px;box-shadow:0 6px 22px rgba(0,0,0,.08)}
+.show-meas .board::before,.show-meas .board::after{content:"";position:absolute;pointer-events:none}
+.show-meas .board::before{top:0;left:0;right:0;border-top:1px dashed var(--measure-soft)}
+.show-meas .board::after{top:0;bottom:0;left:0;border-left:1px dashed var(--measure-soft)}
+/* 选中锚点（Sketch selection） */
+.sel-box{position:absolute;inset:8px;border:1.5px solid var(--sel);pointer-events:none;opacity:0;transition:opacity .2s}
+.card:hover .sel-box{opacity:1}
+.sel-box i{position:absolute;width:7px;height:7px;background:#fff;border:1.5px solid var(--sel);border-radius:1px}
+.sel-box i:nth-child(1){top:-4px;left:-4px}.sel-box i:nth-child(2){top:-4px;right:-4px}
+.sel-box i:nth-child(3){bottom:-4px;left:-4px}.sel-box i:nth-child(4){bottom:-4px;right:-4px}
+/* 标注尺寸线 */
+.measure{position:absolute;color:var(--measure);font-family:var(--mono);font-size:10px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s;z-index:5;white-space:nowrap}
+.show-meas .measure{opacity:1}
+.measure.h{height:0;border-top:1px solid var(--measure)}
+.measure.h::before,.measure.h::after{content:"";position:absolute;top:-4px;width:1px;height:7px;background:var(--measure)}
+.measure.h::before{left:0}.measure.h::after{right:0}
+.measure.h span{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--artboard);padding:0 5px}
+.measure.v{width:0;border-left:1px solid var(--measure)}
+.measure.v::before,.measure.v::after{content:"";position:absolute;left:-4px;width:7px;height:1px;background:var(--measure)}
+.measure.v::before{top:0}.measure.v::after{bottom:0}
+.measure.v span{position:absolute;left:5px;top:50%;transform:translateY(-50%);background:var(--artboard);padding:0 4px}
+.measure.callout{border:0;color:var(--measure)}
+.measure.callout span{background:var(--measure-soft);padding:2px 7px;border-radius:4px}
+
+/* ============ 规范条 ============ */
+.specs{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line)}
+.spec{flex:1;min-width:130px;padding:12px 16px;border-right:1px solid var(--line)}
+.spec:last-child{border-right:0}
+.spec .k{font-size:10px;color:var(--ink-3);font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.spec .v{font-size:12.5px;font-family:var(--mono);color:var(--ink);margin-top:4px;font-weight:600}
+
+/* ============ 代码区（默认折叠） ============ */
+.code-fold{border-top:1px solid var(--line)}
+.code-fold summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;
+  padding:11px 20px;font-size:12px;font-weight:700;color:var(--ink-2);
+  background:var(--bg-soft);transition:.15s;user-select:none;
+}
+.code-fold summary::-webkit-details-marker{display:none}
+.code-fold summary:hover{color:var(--accent-ink);background:var(--accent-soft)}
+.code-fold summary .chev{width:14px;height:14px;transition:transform .2s;flex:none}
+.code-fold[open] summary .chev{transform:rotate(90deg)}
+.code-fold summary .lbl{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--ink-3);font-family:var(--mono);display:flex;align-items:center;gap:5px}
+.code-fold summary .lbl .ic{width:12px;height:12px}
+.code-tabs{display:flex;gap:0;border-top:1px solid var(--line);background:var(--bg-soft);padding:0 16px}
+.code-tab{font-size:11.5px;font-weight:700;color:var(--ink-3);padding:10px 14px;border-bottom:2px solid transparent;transition:.15s}
+.code-tab:hover{color:var(--ink-2)}
+.code-tab.active{color:var(--accent-ink);border-bottom-color:var(--accent)}
+.code-block{position:relative;background:var(--code-bg);overflow:hidden}
+.code-block pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.65;color:var(--code-ink);max-height:290px}
+.code-block pre::-webkit-scrollbar{height:7px;width:7px}
+.code-block pre::-webkit-scrollbar-thumb{background:#3a3f4a;border-radius:4px}
+.copy-code{position:absolute;top:10px;right:12px;font-size:10.5px;font-weight:700;color:var(--code-ink);background:rgba(255,255,255,.08);border-radius:6px;padding:5px 9px;opacity:.75;transition:.15s}
+.copy-code:hover{opacity:1;background:rgba(255,255,255,.16)}
+.copy-code.ok{color:#4ade80}
+/* 代码高亮 */
+.tk-kw{color:#ff7b72}.tk-str{color:#a5d6ff}.tk-num{color:#79c0ff}.tk-com{color:#8b949e;font-style:italic}
+.tk-tag{color:#7ee787}.tk-attr{color:#d2a8ff}.tk-fn{color:#d2a8ff}
+
+/* ============ 资源导航 ============ */
+.res-group{margin:30px 0 20px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.res-item{
+  display:flex;flex-direction:column;gap:10px;padding:16px 18px;background:var(--card);
+  border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  animation:cardIn .35s ease both;
+}
+.res-item:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--accent)}
+.res-top{display:flex;align-items:center;gap:11px}
+.res-mark{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.res-names{display:flex;flex-direction:column;gap:2px;min-width:0}
+.res-names b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res-names span{font-size:11px;color:var(--ink-3)}
+.res-tag{margin-left:auto;font-size:10px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.res-desc{font-size:12px;color:var(--ink-2);line-height:1.65;flex:1}
+.res-foot{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.res-note{font-size:10px;font-weight:700;color:var(--measure);background:var(--measure-soft);padding:2px 7px;border-radius:5px}
+.res-link{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:11.5px;font-weight:700;color:var(--accent-ink)}
+.res-link:hover{text-decoration:underline}
+.res-link svg{width:12px;height:12px}
+
+/* ============ Toast ============ */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:var(--toast-ink);padding:11px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.25s;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty-state{text-align:center;padding:80px 20px;color:var(--ink-3);font-size:14px}
+
+/* ============ 以下：Ant Design 风格组件预览样式（scoped in .board） ============ */
+.board{font-size:14px;color:#1f1f1f}
+body.dark .board{color:rgba(255,255,255,.85)}
+.an-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 15px;border-radius:6px;border:1px solid #d9d9d9;background:#fff;color:#1f1f1f;font-size:14px;font-weight:400;line-height:1.57;transition:all .2s;white-space:nowrap}
+.an-btn:hover{color:#1677ff;border-color:#1677ff}
+.an-btn-primary{background:#1677ff;border-color:#1677ff;color:#fff;box-shadow:0 2px 8px rgba(22,119,255,.18)}
+.an-btn-primary:hover{background:#4096ff;border-color:#4096ff;color:#fff}
+.an-btn-dangerous{color:#ff4d4f;border-color:#ff4d4f;background:#fff}
+.an-btn-dangerous:hover{color:#ff7875;border-color:#ff7875}
+.an-btn-dashed{border-style:dashed}
+.an-btn-text{border-color:transparent;background:transparent;color:#1f1f1f}
+.an-btn-text:hover{background:rgba(0,0,0,.045);border-color:transparent}
+.an-btn-link{border-color:transparent;background:transparent;color:#1677ff;height:auto;padding:0}
+.an-btn-lg{height:40px;padding:0 24px;font-size:16px;border-radius:8px}
+.an-btn-sm{height:24px;padding:0 8px;font-size:14px;border-radius:4px}
+body.dark .an-btn:not(.an-btn-primary):not(.an-btn-dangerous){background:#2a2e37;border-color:#434852;color:rgba(255,255,255,.85)}
+body.dark .an-btn-text,body.dark .an-btn-link{background:transparent;border-color:transparent}
+
+.an-tabs{width:100%}
+.an-tabs-bar{display:flex;gap:26px;border-bottom:1px solid #f0f0f0;position:relative}
+.an-tab{padding:10px 0 12px;font-size:14px;color:#1f1f1f;cursor:pointer;position:relative;white-space:nowrap}
+.an-tab.active{color:#1677ff;font-weight:600}
+.an-tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#1677ff;border-radius:2px 2px 0 0}
+.an-tab-body{padding:16px 0 2px;font-size:13px;color:#595959}
+body.dark .an-tabs-bar{border-color:#30343d}
+body.dark .an-tab{color:rgba(255,255,255,.7)}
+body.dark .an-tab.active{color:#52b6fb}
+body.dark .an-tab-body{color:#a8afbc}
+
+.an-input{height:32px;padding:0 11px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;font-size:14px;color:#1f1f1f;width:200px;outline:none;transition:.2s}
+.an-input:focus{border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.an-input::placeholder{color:#bfbfbf}
+body.dark .an-input{background:#2a2e37;border-color:#434852;color:#e8eaed}
+.an-select{height:32px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 11px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;font-size:14px;color:#1f1f1f;width:200px}
+.an-select .arrow{font-size:10px;color:#8c8c8c}
+body.dark .an-select{background:#2a2e37;border-color:#434852;color:#e8eaed}
+
+.an-check{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.an-box{width:16px;height:16px;border:1px solid #d9d9d9;border-radius:3px;background:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.an-box.checked{background:#1677ff;border-color:#1677ff;color:#fff;font-size:11px}
+.an-radio{width:16px;height:16px;border:1px solid #d9d9d9;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.an-radio.checked{border-color:#1677ff}
+.an-radio.checked::after{content:"";width:8px;height:8px;border-radius:50%;background:#1677ff}
+body.dark .an-box,body.dark .an-radio{background:#2a2e37;border-color:#434852}
+
+.an-switch{width:44px;height:22px;border-radius:11px;background:#bfbfbf;position:relative;transition:.2s;flex:none}
+.an-switch.on{background:#1677ff}
+.an-switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.an-switch.on::after{transform:translateX(22px)}
+
+.an-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:12px;background:#f5f5f5;color:#595959;gap:5px}
+.an-tag.blue{background:#e6f4ff;color:#1677ff}.an-tag.green{background:#f6ffed;color:#52c41a}
+.an-tag.orange{background:#fff7e6;color:#fa8c16}.an-tag.red{background:#fff1f0;color:#ff4d4f}
+body.dark .an-tag{background:#333842;color:#c9d1d9}
+body.dark .an-tag.blue{background:#12283d;color:#7cc9ff}
+
+.an-badge{position:relative;display:inline-block}
+.an-badge .dot{position:absolute;top:-5px;right:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff4d4f;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:600;border:2px solid var(--artboard)}
+
+.an-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#52b6fb,#2f9bee);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex:none}
+.an-avatar.sm{width:32px;height:32px;font-size:13px}.an-avatar.lg{width:56px;height:56px;font-size:20px}
+.an-avatar.square{border-radius:8px}
+
+.an-card{width:260px;border:1px solid #f0f0f0;border-radius:8px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.an-card-head{padding:14px 16px;border-bottom:1px solid #f0f0f0;font-weight:600;font-size:15px}
+.an-card-body{padding:16px;font-size:13px;color:#595959;line-height:1.7}
+body.dark .an-card{background:#252932;border-color:#333842}
+body.dark .an-card-head{border-color:#333842;color:#e8eaed}
+body.dark .an-card-body{color:#a8afbc}
+
+.an-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--artboard)}
+.an-table th,.an-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+.an-table th{color:#1f1f1f;font-weight:600;background:#fafafa}
+.an-table td{color:#595959}
+.an-table tr:last-child td{border-bottom:0}
+.an-table .link{color:#1677ff}
+body.dark .an-table th{background:#242831;color:#e8eaed;border-color:#333842}
+body.dark .an-table td{border-color:#333842;color:#b9c0cc}
+body.dark .an-table .link{color:#7cc9ff}
+
+.an-desc{width:100%;font-size:13px}
+.an-desc-row{display:flex;border-bottom:1px solid #f0f0f0;line-height:1.6}
+.an-desc-row:last-child{border-bottom:0}
+.an-desc-label{flex:0 0 120px;color:#8c8c8c;padding:9px 12px 9px 0}
+.an-desc-val{color:#1f1f1f;padding:9px 0;font-weight:500}
+body.dark .an-desc-row{border-color:#333842}
+body.dark .an-desc-val{color:#e8eaed}
+
+.an-alert{display:flex;align-items:flex-start;gap:9px;width:100%;padding:11px 14px;border-radius:6px;font-size:13px;line-height:1.6}
+.an-alert.info{background:#e6f4ff;border:1px solid #bae0ff;color:#1f1f1f}
+.an-alert.success{background:#f6ffed;border:1px solid #b7eb8f;color:#1f1f1f}
+.an-alert.warn{background:#fffbe6;border:1px solid #ffe58f;color:#1f1f1f}
+.an-alert.error{background:#fff2f0;border:1px solid #ffccc7;color:#1f1f1f}
+.an-alert .ico{font-weight:800;flex:none}
+body.dark .an-alert{color:rgba(255,255,255,.85)}
+body.dark .an-alert.info{background:#12283d;border-color:#1a3a55}
+
+.an-progress{width:100%;max-width:320px}
+.an-progress-track{height:8px;border-radius:4px;background:#f0f0f0;overflow:hidden}
+.an-progress-fill{height:100%;border-radius:4px;background:#1677ff;transition:width .4s}
+body.dark .an-progress-track{background:#333842}
+
+.an-pagination{display:flex;gap:6px;align-items:center;font-size:13px}
+.an-page{min-width:32px;height:32px;padding:0 9px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#1f1f1f}
+.an-page.active{background:#1677ff;border-color:#1677ff;color:#fff}
+body.dark .an-page{background:#2a2e37;border-color:#434852;color:#e8eaed}
+
+.an-steps{display:flex;width:100%;align-items:flex-start}
+.an-step{display:flex;align-items:center;gap:8px;flex:1;position:relative;font-size:13px;color:#8c8c8c}
+.an-step .num{width:24px;height:24px;border-radius:50%;border:1px solid #d9d9d9;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;background:var(--artboard)}
+.an-step.active{color:#1677ff;font-weight:600}
+.an-step.active .num{background:#1677ff;border-color:#1677ff;color:#fff}
+.an-step.done .num{background:#f6ffed;border-color:#52c41a;color:#52c41a}
+.an-step::after{content:"";height:1px;background:#e5e8ee;flex:1;margin:0 10px}
+.an-step:last-child::after{display:none}
+body.dark .an-step .num{background:#2a2e37;border-color:#434852}
+
+.an-empty{display:flex;flex-direction:column;align-items:center;gap:10px;color:#8c8c8c;font-size:13px;padding:20px}
+.an-empty .pic{width:64px;height:64px;border-radius:50%;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:26px;color:#bfbfbf}
+
+.an-stat .label{font-size:13px;color:#8c8c8c}
+.an-stat .num{font-size:28px;font-weight:700;color:#1f1f1f;font-family:var(--mono);margin-top:4px}
+body.dark .an-stat .num{color:#e8eaed}
+
+.an-menu{width:200px;background:#fff;border:1px solid #f0f0f0;border-radius:6px;padding:6px 0;font-size:13px}
+.an-menu-item{padding:9px 16px;color:#1f1f1f;display:flex;align-items:center;gap:10px}
+.an-menu-item.active{background:#e6f4ff;color:#1677ff;font-weight:600;border-right:2px solid #1677ff}
+body.dark .an-menu{background:#252932;border-color:#333842}
+body.dark .an-menu-item{color:#e8eaed}
+
+.an-bread{display:flex;gap:8px;align-items:center;font-size:13px;color:#8c8c8c}
+.an-bread .sep{color:#d9d9d9}
+.an-bread .cur{color:#1f1f1f}
+body.dark .an-bread .cur{color:#e8eaed}
+
+.an-segment{display:inline-flex;background:#f5f5f5;border-radius:7px;padding:3px;gap:2px}
+.an-segment button{padding:5px 13px;font-size:13px;border-radius:5px;color:#595959}
+.an-segment button.active{background:#fff;color:#1f1f1f;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+body.dark .an-segment{background:#2a2e37}
+body.dark .an-segment button{color:#a8afbc}
+body.dark .an-segment button.active{background:#3a3f4a;color:#e8eaed}
+
+.an-grid-demo{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
+.an-grid-cell{background:rgba(22,119,255,.08);border:1px solid rgba(22,119,255,.2);border-radius:4px;min-height:44px;display:flex;align-items:center;justify-content:center;color:#1677ff;font-family:var(--mono);font-size:12px;font-weight:600}
+
+.an-skeleton-row{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.an-skel{height:12px;border-radius:4px;background:linear-gradient(90deg,#f0f0f0 25%,#e6e8eb 37%,#f0f0f0 63%);background-size:400% 100%;animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+body.dark .an-skel{background:linear-gradient(90deg,#2a2e37 25%,#343944 37%,#2a2e37 63%);background-size:400% 100%}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.an-spin{width:28px;height:28px;border:3px solid rgba(22,119,255,.2);border-top-color:#1677ff;border-radius:50%;animation:spin .8s linear infinite}
+
+.an-code-inline{font-family:var(--mono);background:rgba(22,119,255,.08);color:#1677ff;padding:1px 6px;border-radius:3px;font-size:12px}
+
+/* ============ 响应式 ============ */
+@media(max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  .side-title{display:none}
+  .nav-row{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap}
+  .nav-item{width:auto;white-space:nowrap;flex:none}
+  .main{padding:0 18px 70px}
+  .hero h1{font-size:27px}
+  .board{padding:30px 18px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html" title="返回 TangProp 代码模板库">
+    <img class="brand-logo" src="assets/tangprop-logo.png" alt="TangProp" onerror="this.style.display='none'">
+    <span class="brand-divider"></span>
+    <span class="brand-sub">代码模板库</span>
+    <span class="brand-badge">UI 控件库</span>
+  </a>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" id="btnBack" title="返回模板库">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+      <span>返回模板库</span>
+    </button>
+    <button class="btn btn-ghost" id="btnTheme" title="切换浅色 / 深色模式">
+      <svg id="themeIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="themeLabel">深色</span>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-title">设计规范</div>
+    <div class="nav-row" id="navSpec"></div>
+    <div class="side-title">组件分类</div>
+    <div class="nav-row" id="navCats"></div>
+    <div class="side-title">设计资源</div>
+    <div class="nav-row" id="navRes"></div>
+  </aside>
+
+  <main class="main">
+    <div class="hero">
+      <h1>Ant Design <em>控件库</em></h1>
+      <p class="lead">把 <b>Ant Design</b> 的组件规范、尺寸标注与可运行代码，做成一套 Sketch 风格的画板。<b>重复组件已合并</b>（如 Arco 的 Descriptions 与 Ant Design 描述列表为同一组件，取其尺寸档位与四种布局作为增强）。开启标注开关即可查看紫色测量线。</p>
+      <div class="meta-row">
+        <span class="meta-chip"><i></i><span id="statComp">0</span> 个组件</span>
+        <span class="meta-chip"><i></i><span id="statCat">0</span> 个分类</span>
+        <span class="meta-chip meas"><i></i>Sketch 尺寸标注</span>
+        <span class="meta-chip"><i></i>代码默认折叠</span>
+        <span class="meta-chip"><i></i><span id="statRes">0</span> 个设计系统资源</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+        <input id="search" type="text" placeholder="搜索组件名 / 英文名 / 关键词…">
+      </div>
+      <button class="toggle" id="btnMeasure" title="显示 / 隐藏 Sketch 尺寸标注">
+        <span class="sw"></span><span>尺寸标注</span>
+      </button>
+    </div>
+
+    <div id="content"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   TangProp · UI 控件库
+   数据：Ant Design 组件总览（去重）+ Arco Descriptions 增强
+   ========================================================= */
+
+const THEME_KEY = "codevault_theme";
+const SPEC_CATS = ["设计规范", "通用", "布局", "导航", "数据录入", "数据展示", "反馈"];
+
+/* ---------- 组件数据 ---------- */
+const COMPONENTS = [
+/* ===== 设计规范（用户点名） ===== */
+{
+  id:"spec-ratio",name:"界面比例",en:"Layout Ratio",cat:"界面比例",artboard:"1440×900",
+  tags:["栅格","断点","8pt","中后台"],
+  desc:"Ant Design 中后台的标准画布：1440 基准、24 栅格、8pt 间距基数、内容区最大宽度与边距比例。",
+  preview:`<div style="width:100%;max-width:560px">
+    <div style="display:flex;height:26px;border-radius:4px 4px 0 0;overflow:hidden;font-size:10px;font-family:var(--mono);color:#fff;text-align:center;line-height:26px">
+      <div style="flex:0 0 14%;background:#1677ff">Sider 208</div>
+      <div style="flex:1;background:#4096ff">Content · 24 栅格</div>
+    </div>
+    <div style="border:1px solid #d9d9d9;border-top:0;padding:14px 16px;display:grid;grid-template-columns:repeat(12,1fr);gap:8px;background:var(--artboard)">
+      ${Array.from({length:12},(_,i)=>`<div style="height:26px;background:rgba(22,119,255,.09);border:1px solid rgba(22,119,255,.18);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#1677ff;font-family:var(--mono)">${i+1}</div>`).join("")}
+    </div>
+    <div style="display:flex;gap:14px;margin-top:14px;font-size:11px;color:var(--ink-2);font-family:var(--mono);flex-wrap:wrap">
+      <span>8pt 基数</span><span>4 / 8 / 12 / 16 / 24 / 32 / 48</span><span>断点 xs·sm·md·lg·xl·xxl</span>
+    </div>
+  </div>`,
+  specs:[["画布基准","1440 × 900"],["栅格","24 列 · gutter 24"],["侧边栏","200 / 208 px"],["顶栏高度","56 / 64 px"]],
+  measures:[{t:"v",l:"18px",top:"27px",h:"26px",label:"208"},{t:"h",l:"18px",top:"10px",w:"78px",label:"viewport"}],
+  code:`// 24 栅格 · 8pt 间距体系
+const Grid = () => (
+  <Row gutter={[24, 24]}>
+    <Col span={6}><Card>指标</Card></Col>
+    <Col span={6}><Card>指标</Card></Col>
+    <Col span={6}><Card>指标</Card></Col>
+    <Col span={6}><Card>指标</Card></Col>
+  </Row>
+);
+// 断点: xs <576 · sm ≥576 · md ≥768
+//       lg ≥992 · xl ≥1200 · xxl ≥1600`,
+  codeHtml:`/* 24 栅格 · 8pt 间距 */
+:root{
+  --space-1:8px;  --space-2:16px;
+  --space-3:24px; --space-4:32px;
+  --sider-w:208px; --header-h:56px;
+}
+.layout{display:grid;grid-template-columns:208px 1fr}
+.grid{display:grid;grid-template-columns:repeat(24,1fr);gap:24px}`
+},
+{
+  id:"spec-button-size",name:"按钮尺寸规范",en:"Button Sizing",cat:"按钮规范",artboard:"360×80",
+  tags:["高度","内边距","圆角","字号"],
+  desc:"三种标准尺寸：大 40 / 中 32 / 小 24，圆角 6/8/4，水平内边距随尺寸递减。危险、虚线、文本按钮同尺寸体系。",
+  preview:`<div style="display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><button class="an-btn an-btn-lg an-btn-primary">Large</button><span style="font-size:10px;color:var(--ink-3);font-family:var(--mono)">40 · 16px</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><button class="an-btn an-btn-primary">Middle</button><span style="font-size:10px;color:var(--ink-3);font-family:var(--mono)">32 · 14px</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><button class="an-btn an-btn-sm an-btn-primary">Small</button><span style="font-size:10px;color:var(--ink-3);font-family:var(--mono)">24 · 14px</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><button class="an-btn an-btn-dangerous">Danger</button><span style="font-size:10px;color:var(--ink-3);font-family:var(--mono)">危险</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><button class="an-btn an-btn-dashed">Dashed</button><span style="font-size:10px;color:var(--ink-3);font-family:var(--mono)">虚线</span></div>
+  </div>`,
+  specs:[["Large","40px · 24px pad · 16px"],["Middle","32px · 15px pad · 14px"],["Small","24px · 8px pad · 14px"],["圆角","6 / 8 / 4 px"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"40px",label:"40"},{t:"v",l:"110px",top:"42px",h:"32px",label:"32"},{t:"v",l:"196px",top:"50px",h:"24px",label:"24"},{t:"h",l:"20px",top:"18px",w:"90px",label:"padding 24"}],
+  code:`import { Button, Space } from 'antd';
+export default () => (
+  <Space wrap>
+    <Button type="primary" size="large">Large</Button>
+    <Button type="primary">Middle</Button>
+    <Button type="primary" size="small">Small</Button>
+    <Button danger>Danger</Button>
+    <Button type="dashed">Dashed</Button>
+  </Space>
+);`,
+  codeHtml:`.an-btn{height:32px;padding:0 15px;border-radius:6px;font-size:14px}
+.an-btn-lg{height:40px;padding:0 24px;border-radius:8px;font-size:16px}
+.an-btn-sm{height:24px;padding:0 8px;border-radius:4px;font-size:14px}
+/* 危险: #ff4d4f · 悬停 #ff7875 */`
+},
+{
+  id:"spec-tab",name:"Tab 规范",en:"Tabs Spec",cat:"Tab 规范",artboard:"560×120",
+  tags:["下划线","间距","指示条","高度"],
+  desc:"标签栏高度 46px（大 56 / 小 38），选项间距 24–32px，激活指示条 2px，文字 14px；卡片式 Tab 使用灰底分段。",
+  preview:`<div class="an-tabs" style="max-width:520px">
+    <div class="an-tabs-bar"><div class="an-tab active">概览</div><div class="an-tab">成员管理</div><div class="an-tab">权限设置</div><div class="an-tab">操作日志</div></div>
+    <div class="an-tab-body">当前选中的标签内容区域</div>
+  </div>`,
+  specs:[["标签栏高","46px · lg 56 · sm 38"],["选项间距","24 / 32 px"],["指示条","2px · #1677ff"],["字号","14px · active 600"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"46px",label:"46"},{t:"h",l:"30px",top:"18px",w:"52px",label:"24 gap"},{t:"callout",l:"300px",top:"8px",label:"indicator 2px"}],
+  code:`import { Tabs } from 'antd';
+const items = [
+  { key:'1', label:'概览', children:'概览内容' },
+  { key:'2', label:'成员管理', children:'成员内容' },
+  { key:'3', label:'权限设置', children:'权限内容' },
+];
+export default () => <Tabs items={items} />;`,
+  codeHtml:`.an-tabs-bar{display:flex;gap:26px;border-bottom:1px solid #f0f0f0}
+.an-tab{padding:10px 0 12px;font-size:14px}
+.an-tab.active{color:#1677ff;font-weight:600}
+.an-tab.active::after{content:"";position:absolute;bottom:-1px;height:2px;background:#1677ff}`
+},
+{
+  id:"spec-list",name:"列表规范",en:"List Spec",cat:"列表规范",artboard:"640×180",
+  tags:["行高","单元格","斑马纹","对齐"],
+  desc:"表格行高中等 55px（大 63 / 小 39），单元格左右内边距 16px，表头浅灰底，操作列右对齐；列表项间距 12px。",
+  preview:`<table class="an-table" style="max-width:600px">
+    <thead><tr><th>名称</th><th>状态</th><th>更新时间</th><th style="text-align:right">操作</th></tr></thead>
+    <tbody>
+      <tr><td>项目 Alpha</td><td><span class="an-tag blue">进行中</span></td><td>2026-12-04</td><td style="text-align:right"><span class="link">编辑</span></td></tr>
+      <tr><td>项目 Beta</td><td><span class="an-tag green">已完成</span></td><td>2026-12-03</td><td style="text-align:right"><span class="link">编辑</span></td></tr>
+      <tr><td>项目 Gamma</td><td><span class="an-tag orange">待审核</span></td><td>2026-12-02</td><td style="text-align:right"><span class="link">编辑</span></td></tr>
+    </tbody>
+  </table>`,
+  specs:[["行高 middle","55px · lg 63 · sm 39"],["单元格 padding","16px（水平）"],["表头","#fafafa · 600"],["列表项间距","12px"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"55px",label:"55"},{t:"h",l:"20px",top:"18px",w:"100px",label:"16 pad"}],
+  code:`import { Table, Tag, Space } from 'antd';
+const columns = [
+  { title:'名称', dataIndex:'name' },
+  { title:'状态', dataIndex:'status', render:s => <Tag color="blue">{s}</Tag> },
+  { title:'更新时间', dataIndex:'time' },
+  { title:'操作', render:() => <Space><a>编辑</a><a>删除</a></Space> },
+];
+export default () => (
+  <Table columns={columns} dataSource={data} size="middle" />
+);`,
+  codeHtml:`.an-table th,.an-table td{padding:12px 16px;border-bottom:1px solid #f0f0f0}
+.an-table th{background:#fafafa;font-weight:600}
+/* 行高 55px = padding 12×2 + line-height 22 + border 1 */`
+},
+/* ===== 通用 ===== */
+{
+  id:"button",name:"按钮",en:"Button",cat:"通用",artboard:"420×80",
+  tags:["主按钮","次按钮","文字按钮","危险"],
+  desc:"按钮用于开始一个即时操作。主按钮一个操作区域仅一个，次按钮用于次要操作，危险按钮用于不可逆操作。",
+  preview:`<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <button class="an-btn an-btn-primary">主按钮</button>
+    <button class="an-btn">次按钮</button>
+    <button class="an-btn an-btn-dashed">虚线按钮</button>
+    <button class="an-btn an-btn-text">文字按钮</button>
+    <button class="an-btn an-btn-link">链接按钮</button>
+    <button class="an-btn an-btn-dangerous">危险按钮</button>
+  </div>`,
+  specs:[["类型","primary / default / dashed / text / link"],["尺寸","large 40 · middle 32 · small 24"],["主色","#1677ff"],["危险色","#ff4d4f"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"32px",label:"32"}],
+  code:`import { Button, Space } from 'antd';
+export default () => (
+  <Space wrap>
+    <Button type="primary">主按钮</Button>
+    <Button>次按钮</Button>
+    <Button type="dashed">虚线按钮</Button>
+    <Button type="text">文字按钮</Button>
+    <Button type="link">链接按钮</Button>
+    <Button danger>危险按钮</Button>
+  </Space>
+);`,
+  codeHtml:`<button class="an-btn an-btn-primary">主按钮</button>
+<button class="an-btn">次按钮</button>
+<style>
+.an-btn{height:32px;padding:0 15px;border:1px solid #d9d9d9;
+  border-radius:6px;background:#fff;cursor:pointer}
+.an-btn-primary{background:#1677ff;border-color:#1677ff;color:#fff}
+</style>`
+},
+{
+  id:"typography",name:"排版",en:"Typography",cat:"通用",artboard:"480×180",
+  tags:["标题","正文","链接","文本"],
+  desc:"排版组件包含标题、正文、链接与文本样式，统一字体阶梯与行高，构建清晰的信息层级。",
+  preview:`<div style="max-width:440px;line-height:1.6">
+    <div style="font-size:30px;font-weight:700;letter-spacing:-.5px">中后台标题 H1</div>
+    <div style="font-size:24px;font-weight:700;margin-top:6px">区块标题 H2</div>
+    <div style="font-size:18px;font-weight:600;margin-top:6px">卡片标题 H3</div>
+    <p style="font-size:14px;color:var(--ink-2);margin-top:10px">正文文本 14px，用于常规内容描述。行高 1.5716，颜色 rgba(0,0,0,.88)。</p>
+    <div style="font-size:14px;color:#1677ff;margin-top:4px">链接文本 · Link</div>
+    <div style="font-size:12px;color:var(--ink-3);margin-top:4px">辅助文本 12px · Secondary</div>
+  </div>`,
+  specs:[["H1 / H2 / H3","30 / 24 / 18 px"],["正文","14px · line-height 1.57"],["辅助","12px · #8c8c8c"],["链接色","#1677ff"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"40px",label:"H1 40"}],
+  code:`import { Typography } from 'antd';
+const { Title, Text, Link, Paragraph } = Typography;
+export default () => (
+  <>
+    <Title level={1}>中后台标题 H1</Title>
+    <Title level={2}>区块标题 H2</Title>
+    <Paragraph>正文文本 14px，用于常规内容描述。</Paragraph>
+    <Link href="#">链接文本 · Link</Link>
+    <Text type="secondary">辅助文本 12px</Text>
+  </>
+);`,
+  codeHtml:`h1{font-size:30px;font-weight:700;line-height:1.35}
+h2{font-size:24px;font-weight:700}
+p{font-size:14px;line-height:1.57;color:rgba(0,0,0,.88)}
+a{color:#1677ff}
+.text-secondary{font-size:12px;color:#8c8c8c}`
+},
+{
+  id:"icon",name:"图标",en:"Icon",cat:"通用",artboard:"440×90",
+  tags:["SVG","语义","尺寸","颜色"],
+  desc:"Ant Design Icons 提供语义化 SVG 图标，支持尺寸、旋转、双色与自定义颜色，常用尺寸 14/16/20/24。",
+  preview:`<div style="display:flex;gap:26px;align-items:center;flex-wrap:wrap">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1677ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#52c41a" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H4z"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5"/></svg>
+  </div>`,
+  specs:[["常用尺寸","14 / 16 / 20 / 24 px"],["颜色","currentColor 继承"],["库","@ant-design/icons"],["描边","stroke-width 2"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"24px",label:"24"}],
+  code:`import { HomeOutlined, PlusOutlined, UserOutlined, CalendarOutlined, CheckCircleOutlined, PictureOutlined } from '@ant-design/icons';
+export default () => (
+  <>
+    <HomeOutlined style={{color:'#1677ff',fontSize:24}} />
+    <PlusOutlined />
+    <UserOutlined />
+    <CalendarOutlined />
+    <CheckCircleOutlined style={{color:'#52c41a'}} />
+    <PictureOutlined />
+  </>
+);`,
+  codeHtml:`<svg width="24" height="24" viewBox="0 0 24 24"
+  fill="none" stroke="currentColor" stroke-width="2">
+  <circle cx="12" cy="12" r="9"/>
+</svg>
+<!-- 尺寸 14/16/20/24 · 颜色继承 currentColor -->`
+},
+/* ===== 布局 ===== */
+{
+  id:"grid",name:"栅格",en:"Grid",cat:"布局",artboard:"520×120",
+  tags:["24栅格","响应式","间距","列"],
+  desc:"24 栅格系统，支持响应式断点与水平/垂直间距，是中后台页面布局的基础。",
+  preview:`<div class="an-grid-demo" style="max-width:480px">
+    ${Array.from({length:8},(_,i)=>`<div class="an-grid-cell">${i+1} / 24</div>`).join("")}
+  </div>`,
+  specs:[["总列数","24 列"],["gutter","[16,16] / [24,24]"],["响应式","xs · sm · md · lg · xl · xxl"],["偏移","offset / pull / push"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"110px",label:"gutter 12"}],
+  code:`import { Row, Col } from 'antd';
+export default () => (
+  <Row gutter={[16, 16]}>
+    <Col xs={24} sm={12} md={8} lg={6}>
+      <div>列 1</div>
+    </Col>
+    <Col xs={24} sm={12} md={8} lg={6}><div>列 2</div></Col>
+    <Col xs={24} sm={12} md={8} lg={6}><div>列 3</div></Col>
+    <Col xs={24} sm={12} md={8} lg={6}><div>列 4</div></Col>
+  </Row>
+);`,
+  codeHtml:`.grid{display:grid;grid-template-columns:repeat(24,1fr);gap:16px}
+.cell{grid-column:span 6}
+/* 响应式: 小屏 span 24 · 中屏 span 12 · 大屏 span 6 */`
+},
+{
+  id:"layout",name:"布局",en:"Layout",cat:"布局",artboard:"600×200",
+  tags:["侧边栏","顶栏","内容区","中后台"],
+  desc:"经典中后台布局：顶部导航、左侧菜单、内容区与底栏，Header 56px、Sider 208px。",
+  preview:`<div style="width:100%;max-width:560px;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:11px;font-family:var(--mono)">
+    <div style="height:34px;background:rgba(22,119,255,.14);display:flex;align-items:center;padding:0 14px;color:#1677ff">Header · 56px</div>
+    <div style="display:flex;min-height:120px">
+      <div style="width:110px;background:rgba(22,119,255,.08);display:flex;align-items:center;justify-content:center;color:#1677ff;border-right:1px solid var(--line)">Sider<br>208px</div>
+      <div style="flex:1;padding:14px;background:var(--artboard)">
+        <div style="height:26px;background:rgba(0,0,0,.05);border-radius:4px;margin-bottom:8px"></div>
+        <div style="height:26px;background:rgba(0,0,0,.05);border-radius:4px"></div>
+        <div style="font-size:10px;color:var(--ink-3);margin-top:8px">Content</div>
+      </div>
+    </div>
+    <div style="height:26px;background:rgba(0,0,0,.04);display:flex;align-items:center;justify-content:center;color:var(--ink-3)">Footer</div>
+  </div>`,
+  specs:[["Header","56px"],["Sider","208px（可折叠 80px）"],["Content","padding 24px"],["Footer","自适应高度"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"34px",label:"56"},{t:"h",l:"20px",top:"20px",w:"110px",label:"208"}],
+  code:`import { Layout, Menu } from 'antd';
+const { Header, Sider, Content, Footer } = Layout;
+export default () => (
+  <Layout style={{minHeight:'100vh'}}>
+    <Sider width={208}><Menu theme="dark" items={items} /></Sider>
+    <Layout>
+      <Header style={{background:'#fff',padding:0}}>Header</Header>
+      <Content style={{margin:24,padding:24,background:'#fff'}}>Content</Content>
+      <Footer style={{textAlign:'center'}}>Footer</Footer>
+    </Layout>
+  </Layout>
+);`,
+  codeHtml:`.layout{display:grid;grid-template-columns:208px 1fr;min-height:100vh}
+.header{height:56px;background:#fff}
+.content{margin:24px;padding:24px;background:#fff}
+.sider{width:208px;background:#001529}`
+},
+{
+  id:"space",name:"间距",en:"Space",cat:"布局",artboard:"460×100",
+  tags:["flex","垂直","分隔","对齐"],
+  desc:"Space 提供统一的间距与排列方式，支持水平/垂直方向、分隔符与自动换行。",
+  preview:`<div style="display:flex;flex-direction:column;gap:18px;align-items:flex-start">
+    <div style="display:flex;gap:16px;align-items:center">
+      <button class="an-btn an-btn-primary">按钮</button><button class="an-btn">按钮</button><button class="an-btn">按钮</button>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center">
+      <span class="an-tag blue">Tag 1</span><span class="an-tag green">Tag 2</span><span class="an-tag orange">Tag 3</span>
+    </div>
+  </div>`,
+  specs:[["small","8px"],["middle","16px"],["large","24px"],["方向","horizontal / vertical"]],
+  measures:[{t:"h",l:"140px",top:"18px",w:"90px",label:"16"}],
+  code:`import { Space, Button, Tag } from 'antd';
+export default () => (
+  <Space direction="vertical" size="large">
+    <Space size="middle">
+      <Button type="primary">按钮</Button>
+      <Button>按钮</Button>
+    </Space>
+    <Space size={8}>
+      <Tag color="blue">Tag 1</Tag>
+      <Tag color="green">Tag 2</Tag>
+    </Space>
+  </Space>
+);`,
+  codeHtml:`.space{display:flex;gap:16px;align-items:center}
+.space-vertical{flex-direction:column;gap:24px}
+/* size: small 8 / middle 16 / large 24 */`
+},
+{
+  id:"divider",name:"分割线",en:"Divider",cat:"布局",artboard:"480×130",
+  tags:["水平","垂直","文字","虚线"],
+  desc:"分割线用于区分内容区块，支持水平/垂直方向、虚线与内嵌文字。",
+  preview:`<div style="width:100%;max-width:420px;font-size:13px;color:var(--ink-2)">
+    <div>段落内容 · 上方</div>
+    <div style="display:flex;align-items:center;gap:12px;margin:16px 0"><span style="flex:1;height:1px;background:var(--line)"></span><span style="font-size:12px;color:var(--ink-3)">或者</span><span style="flex:1;height:1px;background:var(--line)"></span></div>
+    <div>段落内容 · 下方</div>
+    <div style="border-top:1px dashed var(--line);margin:16px 0"></div>
+    <div style="display:flex;gap:12px;align-items:center">左侧 <span style="height:14px;width:1px;background:var(--line)"></span> 右侧</div>
+  </div>`,
+  specs:[["方向","horizontal / vertical"],["样式","solid / dashed"],["文字位置","left / center / right"],["颜色","#f0f0f0"]],
+  measures:[{t:"h",l:"20px",top:"60px",w:"160px",label:"1px"}],
+  code:`import { Divider } from 'antd';
+export default () => (
+  <>
+    <p>段落内容 · 上方</p>
+    <Divider>或者</Divider>
+    <p>段落内容 · 下方</p>
+    <Divider dashed>虚线分割</Divider>
+    左侧 <Divider type="vertical" /> 右侧
+  </>
+);`,
+  codeHtml:`<div class="divider"><span>或者</span></div>
+<style>
+.divider{display:flex;align-items:center;gap:12px;color:#8c8c8c}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:#f0f0f0}
+.divider.dashed::before{border-top:1px dashed #f0f0f0;background:none}
+</style>`
+},
+/* ===== 导航 ===== */
+{
+  id:"tabs",name:"标签页",en:"Tabs",cat:"导航",artboard:"540×120",
+  tags:["卡片式","线框式","可关闭","徽标"],
+  desc:"标签页通过页签在不同视图间切换，支持卡片、线框、胶囊样式与徽标提示。",
+  preview:`<div class="an-tabs" style="max-width:500px">
+    <div class="an-tabs-bar"><div class="an-tab active">用户列表</div><div class="an-tab">角色管理</div><div class="an-tab">权限配置 <span class="an-tag red" style="height:16px;padding:0 5px;font-size:10px">3</span></div></div>
+    <div class="an-tab-body">标签内容区 · 当前显示「用户列表」</div>
+  </div>`,
+  specs:[["类型","line / card / segmented"],["高度","46px（lg 56 / sm 38）"],["指示条","2px 蓝色"],["位置","top / right / bottom / left"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"46px",label:"46"}],
+  code:`import { Tabs, Badge } from 'antd';
+const items = [
+  { key:'1', label:'用户列表', children:'用户列表内容' },
+  { key:'2', label:'角色管理', children:'角色内容' },
+  { key:'3', label:<Badge count={3}>权限配置</Badge>, children:'权限内容' },
+];
+export default () => <Tabs type="card" items={items} />;`,
+  codeHtml:`.an-tabs-bar{display:flex;gap:26px;border-bottom:1px solid #f0f0f0}
+.an-tab.active{color:#1677ff;font-weight:600}
+/* type="card" 时增加灰底与边框 */`
+},
+{
+  id:"menu",name:"导航菜单",en:"Menu",cat:"导航",artboard:"280×240",
+  tags:["侧边栏","顶部","折叠","子菜单"],
+  desc:"导航菜单是页面最主要的导航结构，支持顶部与侧边、多级菜单、暗色主题与折叠。",
+  preview:`<div class="an-menu">
+    <div class="an-menu-item active"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>控制台</div>
+    <div class="an-menu-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>用户管理</div>
+    <div class="an-menu-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>系统设置</div>
+    <div class="an-menu-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>操作日志</div>
+  </div>`,
+  specs:[["模式","inline / horizontal / vertical"],["宽度","208px（折叠 80px）"],["项高","40px"],["主题","light / dark"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"40px",label:"40"},{t:"h",l:"20px",top:"18px",w:"120px",label:"208"}],
+  code:`import { Menu } from 'antd';
+import { AppstoreOutlined, UserOutlined, SettingOutlined } from '@ant-design/icons';
+const items = [
+  { key:'home', icon:<AppstoreOutlined />, label:'控制台' },
+  { key:'user', icon:<UserOutlined />, label:'用户管理' },
+  { key:'set', icon:<SettingOutlined />, label:'系统设置' },
+];
+export default () => <Menu mode="inline" items={items} defaultSelectedKeys={['home']} />;`,
+  codeHtml:`.an-menu{width:208px;background:#fff;padding:6px 0}
+.an-menu-item{padding:9px 16px;display:flex;align-items:center;gap:10px}
+.an-menu-item.active{background:#e6f4ff;color:#1677ff;font-weight:600}
+/* 暗色: background #001529 */`
+},
+{
+  id:"breadcrumb",name:"面包屑",en:"Breadcrumb",cat:"导航",artboard:"480×70",
+  tags:["层级","路径","导航"],
+  desc:"面包屑显示当前页面在系统层级中的位置，支持分隔符自定义与下拉菜单。",
+  preview:`<div class="an-bread">
+    <span>首页</span><span class="sep">/</span>
+    <span>用户管理</span><span class="sep">/</span>
+    <span class="cur">用户详情</span>
+  </div>`,
+  specs:[["分隔符","/ 或 >"],["字号","14px"],["当前项","深色 · 不可点击"],["层级","≥ 2 级"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"180px",label:"gap 8"}],
+  code:`import { Breadcrumb } from 'antd';
+const items = [
+  { title:'首页' },
+  { title:'用户管理' },
+  { title:'用户详情' },
+];
+export default () => <Breadcrumb items={items} />;`,
+  codeHtml:`.an-bread{display:flex;gap:8px;align-items:center;font-size:14px;color:#8c8c8c}
+.an-bread .cur{color:#1f1f1f}
+.an-bread .sep{color:#d9d9d9}`
+},
+{
+  id:"pagination",name:"分页",en:"Pagination",cat:"导航",artboard:"460×90",
+  tags:["页码","每页条数","跳转"],
+  desc:"分页用于长列表的数据分割，支持页码、上一页/下一页、每页条数与快速跳转。",
+  preview:`<div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+    <div class="an-pagination"><span class="an-page">‹</span><span class="an-page active">1</span><span class="an-page">2</span><span class="an-page">3</span><span class="an-page">4</span><span class="an-page">›</span></div>
+    <div style="font-size:11px;color:var(--ink-3);font-family:var(--mono)">共 128 条 · 每页 10 条</div>
+  </div>`,
+  specs:[["页码按钮","32 × 32 px"],["每页条数","10 / 20 / 50 / 100"],["对齐","right（表格下方）"],["快速跳转","可选"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"32px",label:"32"}],
+  code:`import { Pagination } from 'antd';
+export default () => (
+  <Pagination
+    total={128}
+    pageSize={10}
+    showSizeChanger
+    showQuickJumper
+    onChange={(page, pageSize) => console.log(page, pageSize)}
+  />
+);`,
+  codeHtml:`.an-pagination{display:flex;gap:6px}
+.an-page{min-width:32px;height:32px;border:1px solid #d9d9d9;
+  border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.an-page.active{background:#1677ff;border-color:#1677ff;color:#fff}`
+},
+{
+  id:"steps",name:"步骤条",en:"Steps",cat:"导航",artboard:"600×100",
+  tags:["流程","进度","横向","竖向"],
+  desc:"步骤条引导用户按流程完成任务，支持横向/纵向、等待/进行中/完成三种状态。",
+  preview:`<div class="an-steps">
+    <div class="an-step done"><span class="num">✓</span>完成</div>
+    <div class="an-step active"><span class="num">2</span>进行中</div>
+    <div class="an-step"><span class="num">3</span>待处理</div>
+    <div class="an-step"><span class="num">4</span>待处理</div>
+  </div>`,
+  specs:[["方向","horizontal / vertical"],["圆点","24px"],["状态","wait / process / finish / error"],["连接线","1px #e5e8ee"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"24px",label:"24"}],
+  code:`import { Steps } from 'antd';
+const items = [
+  { title:'完成', description:'第一步描述' },
+  { title:'进行中', description:'第二步描述' },
+  { title:'待处理', description:'第三步描述' },
+];
+export default () => <Steps current={1} items={items} />;`,
+  codeHtml:`.an-steps{display:flex;align-items:flex-start}
+.an-step{flex:1;display:flex;align-items:center;gap:8px;position:relative;color:#8c8c8c}
+.an-step::after{content:"";height:1px;background:#e5e8ee;flex:1;margin:0 10px}
+.an-step.active{color:#1677ff;font-weight:600}`
+},
+{
+  id:"dropdown",name:"下拉菜单",en:"Dropdown",cat:"导航",artboard:"300×180",
+  tags:["更多操作","菜单","触发"],
+  desc:"下拉菜单将多个操作收纳到一个触发器中，常用于表格操作列与「更多」按钮。",
+  preview:`<div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px">
+    <button class="an-btn">更多操作 ▾</button>
+    <div class="an-menu" style="box-shadow:var(--shadow-lg);width:160px">
+      <div class="an-menu-item">编辑</div>
+      <div class="an-menu-item">复制</div>
+      <div class="an-menu-item" style="color:#ff4d4f">删除</div>
+    </div>
+  </div>`,
+  specs:[["触发","hover / click / contextMenu"],["菜单宽","160px（自适应）"],["项高","32px"],["位置","6 个方向"]],
+  measures:[{t:"v",l:"20px",top:"90px",h:"32px",label:"32"}],
+  code:`import { Dropdown, Button, MenuProps } from 'antd';
+const items: MenuProps['items'] = [
+  { key:'edit', label:'编辑' },
+  { key:'copy', label:'复制' },
+  { type:'divider' },
+  { key:'del', label:'删除', danger:true },
+];
+export default () => (
+  <Dropdown menu={{items}} trigger={['click']}>
+    <Button>更多操作</Button>
+  </Dropdown>
+);`,
+  codeHtml:`<!-- 触发按钮 + 绝对定位菜单 -->
+<button class="an-btn">更多操作</button>
+<div class="an-menu" style="position:absolute">
+  <div class="an-menu-item">编辑</div>
+  <div class="an-menu-item">删除</div>
+</div>`
+},
+/* ===== 数据录入 ===== */
+{
+  id:"input",name:"输入框",en:"Input",cat:"数据录入",artboard:"420×120",
+  tags:["文本","前后缀","清除","密码"],
+  desc:"输入框用于接收用户文本输入，支持前后缀图标、清除按钮、禁用与错误态。",
+  preview:`<div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:280px">
+    <input class="an-input" placeholder="请输入内容">
+    <input class="an-input" value="可清除的内容" readonly>
+    <input class="an-input" placeholder="搜索…" style="border-color:#ff4d4f;box-shadow:0 0 0 2px rgba(255,77,79,.1)">
+  </div>`,
+  specs:[["高度","32px（lg 40 / sm 24）"],["圆角","6px"],["边框","#d9d9d9"],["聚焦","#1677ff + 2px 光圈"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"32px",label:"32"},{t:"h",l:"20px",top:"18px",w:"80px",label:"11 pad"}],
+  code:`import { Input } from 'antd';
+export default () => (
+  <>
+    <Input placeholder="请输入内容" allowClear />
+    <Input.Password placeholder="请输入密码" />
+    <Input status="error" placeholder="搜索…" />
+  </>
+);`,
+  codeHtml:`.an-input{height:32px;padding:0 11px;border:1px solid #d9d9d9;
+  border-radius:6px;font-size:14px;outline:none}
+.an-input:focus{border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.an-input[error]{border-color:#ff4d4f}`
+},
+{
+  id:"select",name:"选择器",en:"Select",cat:"数据录入",artboard:"420×110",
+  tags:["单选","多选","搜索","远程"],
+  desc:"选择器用于从选项集合中选择，支持单选、多选、可搜索与远程加载。",
+  preview:`<div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:240px">
+    <div class="an-select"><span>请选择一个选项</span><span class="arrow">▾</span></div>
+    <div class="an-select"><span>上海市</span><span class="arrow">▾</span></div>
+  </div>`,
+  specs:[["高度","32px"],["下拉宽","≥ 触发宽度"],["选项高","32px"],["多选标签","#f5f5f5 底"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"32px",label:"32"}],
+  code:`import { Select } from 'antd';
+const options = [
+  { value:'beijing', label:'北京市' },
+  { value:'shanghai', label:'上海市' },
+  { value:'guangzhou', label:'广州市' },
+];
+export default () => (
+  <>
+    <Select placeholder="请选择一个选项" options={options} style={{width:200}} />
+    <Select mode="multiple" allowClear options={options} style={{width:200}} />
+  </>
+);`,
+  codeHtml:`.an-select{height:32px;padding:0 11px;border:1px solid #d9d9d9;
+  border-radius:6px;display:flex;align-items:center;justify-content:space-between}
+/* 下拉面板: max-height 256px, 选项高 32px */`
+},
+{
+  id:"checkbox-radio",name:"多选框 / 单选框",en:"Checkbox & Radio",cat:"数据录入",artboard:"480×110",
+  tags:["选择","分组","禁用","全选"],
+  desc:"多选框允许选中多个，单选框在一组中选择一个，均支持分组与禁用态。",
+  preview:`<div style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <label class="an-check"><span class="an-box checked">✓</span>选项 A</label>
+      <label class="an-check"><span class="an-box"></span>选项 B</label>
+      <label class="an-check"><span class="an-box"></span>选项 C</label>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <label class="an-check"><span class="an-radio checked"></span>单选 1</label>
+      <label class="an-check"><span class="an-radio"></span>单选 2</label>
+    </div>
+  </div>`,
+  specs:[["尺寸","16 × 16 px"],["选中色","#1677ff"],["标签间距","8px"],["圆角","Checkbox 3px · Radio 50%"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"16px",label:"16"}],
+  code:`import { Checkbox, Radio, Space } from 'antd';
+export default () => (
+  <>
+    <Checkbox checked>选项 A</Checkbox>
+    <Checkbox>选项 B</Checkbox>
+    <Radio.Group defaultValue={1}>
+      <Radio value={1}>单选 1</Radio>
+      <Radio value={2}>单选 2</Radio>
+    </Radio.Group>
+  </>
+);`,
+  codeHtml:`.an-box{width:16px;height:16px;border:1px solid #d9d9d9;border-radius:3px}
+.an-box.checked{background:#1677ff;border-color:#1677ff;color:#fff}
+.an-radio{width:16px;height:16px;border:1px solid #d9d9d9;border-radius:50%}
+.an-radio.checked{border-color:#1677ff}`
+},
+{
+  id:"switch",name:"开关",en:"Switch",cat:"数据录入",artboard:"360×90",
+  tags:["状态","切换","加载","禁用"],
+  desc:"开关用于在两种状态间切换，常用于功能启用/停用，支持尺寸、加载与文字。",
+  preview:`<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+    <span class="an-switch on"></span>
+    <span class="an-switch"></span>
+    <div style="display:flex;align-items:center;gap:9px"><span class="an-switch on" style="width:36px;height:20px"></span><span style="font-size:13px">开启</span></div>
+  </div>`,
+  specs:[["默认尺寸","44 × 22 px"],["小尺寸","36 × 20 px"],["开启色","#1677ff"],["圆点","18px"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"44px",label:"44"},{t:"v",l:"20px",top:"34px",h:"22px",label:"22"}],
+  code:`import { Switch, Space } from 'antd';
+export default () => (
+  <Space>
+    <Switch defaultChecked />
+    <Switch />
+    <Switch checkedChildren="开" unCheckedChildren="关" defaultChecked />
+    <Switch size="small" defaultChecked />
+  </Space>
+);`,
+  codeHtml:`.an-switch{width:44px;height:22px;border-radius:11px;background:#bfbfbf;position:relative}
+.an-switch.on{background:#1677ff}
+.an-switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;
+  border-radius:50%;background:#fff;transition:.2s}
+.an-switch.on::after{transform:translateX(22px)}`
+},
+{
+  id:"datepicker",name:"日期选择框",en:"DatePicker",cat:"数据录入",artboard:"420×100",
+  tags:["日期","范围","时间","日历"],
+  desc:"日期选择框用于选择日期或时间，支持单日期、日期范围、周/月/年与快捷选项。",
+  preview:`<div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:240px">
+    <div class="an-select"><span>📅&nbsp; 2026-12-04</span><span class="arrow">▾</span></div>
+    <div class="an-select"><span>📅&nbsp; 2026-12-01 ~ 2026-12-07</span><span class="arrow">▾</span></div>
+  </div>`,
+  specs:[["高度","32px"],["面板宽","280px"],["日期格","28px"],["范围","RangePicker"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"32px",label:"32"}],
+  code:`import { DatePicker, Space } from 'antd';
+const { RangePicker } = DatePicker;
+export default () => (
+  <Space direction="vertical">
+    <DatePicker placeholder="选择日期" />
+    <RangePicker />
+    <DatePicker picker="month" placeholder="选择月份" />
+  </Space>
+);`,
+  codeHtml:`<!-- 日期输入 + 日历面板 -->
+<div class="an-select">📅 2026-12-04 <span>▾</span></div>
+<!-- 面板: 280px 宽, 日期格 28px, 今日高亮 #1677ff -->`
+},
+{
+  id:"form",name:"表单",en:"Form",cat:"数据录入",artboard:"520×220",
+  tags:["校验","布局","标签","提交"],
+  desc:"表单用于收集与校验用户输入，支持水平/垂直布局、校验规则与网格排布。",
+  preview:`<div style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;font-size:13px">
+    <div style="display:flex;align-items:center;gap:12px"><label style="width:70px;text-align:right;color:var(--ink-2)">用户名 <span style="color:#ff4d4f">*</span></label><input class="an-input" style="flex:1" placeholder="请输入用户名"></div>
+    <div style="display:flex;align-items:center;gap:12px"><label style="width:70px;text-align:right;color:var(--ink-2)">密码 <span style="color:#ff4d4f">*</span></label><input class="an-input" style="flex:1" placeholder="请输入密码"></div>
+    <div style="display:flex;align-items:center;gap:12px"><label style="width:70px;text-align:right;color:var(--ink-2)">备注</label><textarea class="an-input" style="flex:1;height:56px;padding:8px 11px" placeholder="请输入备注"></textarea></div>
+    <div style="display:flex;gap:10px;margin-left:82px"><button class="an-btn an-btn-primary">提交</button><button class="an-btn">重置</button></div>
+  </div>`,
+  specs:[["标签宽","80–120px"],["项间距","24px"],["必填标记","红色 *"],["错误提示","项下 4px · 12px 字"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"70px",label:"80 label"}],
+  code:`import { Form, Input, Button, Select } from 'antd';
+export default () => (
+  <Form layout="horizontal" labelCol={{span:4}} wrapperCol={{span:16}}
+    onFinish={values => console.log(values)}>
+    <Form.Item label="用户名" name="user" rules={[{required:true,message:'请输入用户名'}]}>
+      <Input placeholder="请输入用户名" />
+    </Form.Item>
+    <Form.Item label="密码" name="pwd" rules={[{required:true}]}>
+      <Input.Password placeholder="请输入密码" />
+    </Form.Item>
+    <Form.Item wrapperCol={{offset:4,span:16}}>
+      <Button type="primary" htmlType="submit">提交</Button>
+      <Button style={{marginLeft:8}}>重置</Button>
+    </Form.Item>
+  </Form>
+);`,
+  codeHtml:`.form-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.form-row label{flex:0 0 80px;text-align:right}
+.form-row input{flex:1;height:32px;padding:0 11px;border:1px solid #d9d9d9;border-radius:6px}
+.form-required::before{content:"*";color:#ff4d4f;margin-right:4px}`
+},
+/* ===== 数据展示 ===== */
+{
+  id:"table",name:"表格",en:"Table",cat:"数据展示",artboard:"680×200",
+  tags:["排序","筛选","分页","固定列"],
+  desc:"表格展示结构化数据，支持排序、筛选、分页、固定列与自定义渲染，是中后台的核心组件。",
+  preview:`<table class="an-table" style="max-width:640px">
+    <thead><tr><th>姓名</th><th>部门</th><th>状态</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr><td>张三</td><td>设计部</td><td><span class="an-tag green">在职</span></td><td><span class="link">编辑</span></td></tr>
+      <tr><td>李四</td><td>研发部</td><td><span class="an-tag blue">在职</span></td><td><span class="link">编辑</span></td></tr>
+      <tr><td>王五</td><td>市场部</td><td><span class="an-tag">离职</span></td><td><span class="link">编辑</span></td></tr>
+    </tbody>
+  </table>`,
+  specs:[["行高","55px（middle）"],["表头","#fafafa"],["分页位置","右下"],["固定列","left / right"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"55px",label:"55"}],
+  code:`import { Table, Tag, Space } from 'antd';
+const columns = [
+  { title:'姓名', dataIndex:'name', sorter:true },
+  { title:'部门', dataIndex:'dept' },
+  { title:'状态', dataIndex:'status',
+    render:s => <Tag color={s==='在职'?'green':'default'}>{s}</Tag> },
+  { title:'操作', render:() => <Space><a>编辑</a><a>删除</a></Space> },
+];
+export default () => (
+  <Table columns={columns} dataSource={data}
+    pagination={{pageSize:10}} rowKey="key" />
+);`,
+  codeHtml:`.an-table{width:100%;border-collapse:collapse;font-size:14px}
+.an-table th{background:#fafafa;padding:12px 16px;text-align:left}
+.an-table td{padding:12px 16px;border-bottom:1px solid #f0f0f0}
+/* 行高 55px · 固定表头 position:sticky */`
+},
+{
+  id:"descriptions",name:"描述列表",en:"Descriptions",cat:"数据展示",artboard:"620×180",
+  tags:["详情页","只读字段","边框","响应式"],
+  desc:"详情页的只读字段展示。合并 Arco 增强：五档尺寸（mini/sm/medium/default/large）与四种布局（水平/垂直/行内水平/行内垂直）。",
+  preview:`<div class="an-desc" style="max-width:580px">
+    <div style="font-weight:700;font-size:14px;margin-bottom:10px">User Info</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--line)">
+      ${[["Name","Socrates"],["Mobile","123-1234-1234"],["Residence","Beijing"],["Date of Birth","2020-05-15"]].map(([k,v],i)=>`<div style="display:flex;border-bottom:1px solid var(--line);${i>=2?'border-bottom:0':''}${i%2===0?'border-right:1px solid var(--line)':''}"><span class="an-desc-label" style="flex:0 0 100px">${k}</span><span class="an-desc-val">${v}</span></div>`).join("")}
+    </div>
+  </div>`,
+  specs:[["列数","默认 3 · 支持响应式"],["尺寸","mini / sm / medium / default / lg"],["布局","horizontal / vertical / inline-*"],["边框","border 开关"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"100px",label:"label 100"}],
+  code:`import { Descriptions, Radio } from 'antd';
+// Ant Design（Arco 同名字段：layout 四态 / size 五档 / column 响应式）
+const items = [
+  { key:'1', label:'Name', children:'Socrates' },
+  { key:'2', label:'Mobile', children:'123-1234-1234' },
+  { key:'3', label:'Residence', children:'Beijing' },
+  { key:'4', label:'Date of Birth', children:'2020-05-15', span:2 },
+];
+export default () => (
+  <Descriptions title="User Info" bordered column={2}
+    size="middle" items={items} />
+);`,
+  codeHtml:`/* 增强规范（来自 Arco） */
+.an-desc-row{display:flex;border-bottom:1px solid #f0f0f0;line-height:1.6}
+.an-desc-label{flex:0 0 120px;color:#8c8c8c;padding:9px 12px 9px 0}
+.an-desc-val{color:#1f1f1f;padding:9px 0;font-weight:500}
+/* layout: horizontal / vertical / inline-horizontal / inline-vertical
+   size: mini 24 / small 28 / medium 32 / default 36 / large 40 */`
+},
+{
+  id:"card",name:"卡片",en:"Card",cat:"数据展示",artboard:"340×200",
+  tags:["容器","封面","分割","阴影"],
+  desc:"卡片作为基础内容容器，承载标题、内容与操作，支持封面、分割线与悬浮态。",
+  preview:`<div class="an-card">
+    <div class="an-card-head">卡片标题 <span style="float:right;color:#1677ff;font-size:12px;font-weight:400">更多</span></div>
+    <div class="an-card-body">卡片内容区域，用于展示简要信息与操作入口。<div style="margin-top:12px"><button class="an-btn an-btn-primary an-btn-sm">主要操作</button></div></div>
+  </div>`,
+  specs:[["圆角","8px"],["内边距","16 / 24px"],["标题区","56px"],["阴影","0 1px 2px rgba(0,0,0,.03)"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"260px",label:"260"}],
+  code:`import { Card, Button } from 'antd';
+export default () => (
+  <Card title="卡片标题" extra={<a href="#">更多</a>}
+    style={{width:300}} hoverable>
+    <p>卡片内容区域，用于展示简要信息与操作入口。</p>
+    <Button type="primary" size="small">主要操作</Button>
+  </Card>
+);`,
+  codeHtml:`.an-card{width:300px;border:1px solid #f0f0f0;border-radius:8px;background:#fff}
+.an-card-head{padding:14px 16px;border-bottom:1px solid #f0f0f0;font-weight:600}
+.an-card-body{padding:16px;font-size:14px;color:#595959}`
+},
+{
+  id:"tag",name:"标签",en:"Tag",cat:"数据展示",artboard:"420×100",
+  tags:["状态","颜色","可关闭","动态"],
+  desc:"标签用于标记状态、分类或属性，支持多种预设色、自定义色与可关闭。",
+  preview:`<div style="display:flex;gap:10px;flex-wrap:wrap">
+    <span class="an-tag blue">进行中</span>
+    <span class="an-tag green">已完成</span>
+    <span class="an-tag orange">待审核</span>
+    <span class="an-tag red">已失败</span>
+    <span class="an-tag">默认标签</span>
+    <span class="an-tag blue">可关闭 <span style="cursor:pointer">×</span></span>
+  </div>`,
+  specs:[["高度","22px（sm 18）"],["圆角","4px"],["字号","12px"],["预设色","blue/green/orange/red"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"22px",label:"22"}],
+  code:`import { Tag } from 'antd';
+export default () => (
+  <>
+    <Tag color="blue">进行中</Tag>
+    <Tag color="green">已完成</Tag>
+    <Tag color="orange">待审核</Tag>
+    <Tag color="red">已失败</Tag>
+    <Tag closable onClose={() => {}}>可关闭</Tag>
+  </>
+);`,
+  codeHtml:`.an-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;
+  border-radius:4px;font-size:12px}
+.an-tag-blue{background:#e6f4ff;color:#1677ff}
+.an-tag-green{background:#f6ffed;color:#52c41a}`
+},
+{
+  id:"avatar",name:"头像",en:"Avatar",cat:"数据展示",artboard:"380×100",
+  tags:["图片","文字","尺寸","群组"],
+  desc:"头像用于展示用户标识，支持图片、文字首字母、图标与尺寸规格。",
+  preview:`<div style="display:flex;gap:18px;align-items:center">
+    <span class="an-avatar lg">T</span>
+    <span class="an-avatar">TP</span>
+    <span class="an-avatar sm">汤</span>
+    <span class="an-avatar square">□</span>
+    <div style="display:flex"><span class="an-avatar sm" style="margin-right:-8px;border:2px solid var(--artboard)">A</span><span class="an-avatar sm" style="margin-right:-8px;border:2px solid var(--artboard)">B</span><span class="an-avatar sm" style="border:2px solid var(--artboard)">C</span></div>
+  </div>`,
+  specs:[["尺寸","lg 56 / 40 / sm 32"],["形状","圆形 / 方形 8px"],["文字","居中 · 粗体"],["群组重叠","-8px"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"56px",label:"56"}],
+  code:`import { Avatar, Space } from 'antd';
+import { UserOutlined } from '@ant-design/icons';
+export default () => (
+  <Space size="large">
+    <Avatar size={64} icon={<UserOutlined />} />
+    <Avatar size="large">TP</Avatar>
+    <Avatar>汤</Avatar>
+    <Avatar size="small" style={{backgroundColor:'#1677ff'}}>A</Avatar>
+  </Space>
+);`,
+  codeHtml:`.an-avatar{width:40px;height:40px;border-radius:50%;display:inline-flex;
+  align-items:center;justify-content:center;color:#fff;font-weight:700}
+.an-avatar.lg{width:56px;height:56px}
+.an-avatar.sm{width:32px;height:32px}
+.an-avatar.square{border-radius:8px}`
+},
+{
+  id:"badge",name:"徽标数",en:"Badge",cat:"数据展示",artboard:"380×100",
+  tags:["角标","红点","计数","状态"],
+  desc:"徽标数用于标记数量、状态或未读消息，支持计数、红点与自定义颜色。",
+  preview:`<div style="display:flex;gap:34px;align-items:center">
+    <span class="an-badge"><button class="an-btn">消息</button><span class="dot">5</span></span>
+    <span class="an-badge"><button class="an-btn">通知</button><span class="dot" style="min-width:10px;width:10px;height:10px;padding:0;border-radius:50%"></span></span>
+    <span class="an-badge"><button class="an-btn">待办</button><span class="dot" style="background:#52c41a">99+</span></span>
+  </div>`,
+  specs:[["红点","10px"],["计数高度","18px"],["字号","11px"],["位置","右上 -8 / -5"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"18px",label:"18"}],
+  code:`import { Badge, Button } from 'antd';
+export default () => (
+  <>
+    <Badge count={5}><Button>消息</Button></Badge>
+    <Badge dot><Button>通知</Button></Badge>
+    <Badge count={99} overflowCount={99} color="#52c41a">
+      <Button>待办</Button>
+    </Badge>
+  </>
+);`,
+  codeHtml:`.an-badge{position:relative;display:inline-block}
+.an-badge .dot{position:absolute;top:-5px;right:-8px;min-width:18px;height:18px;
+  border-radius:9px;background:#ff4d4f;color:#fff;font-size:11px;line-height:18px}`
+},
+{
+  id:"progress",name:"进度条",en:"Progress",cat:"反馈",artboard:"440×120",
+  tags:["百分比","状态色","圆形","步骤"],
+  desc:"进度条展示任务完成进度，支持线形/圆形、状态色与自定义格式。",
+  preview:`<div style="display:flex;flex-direction:column;gap:18px;width:100%;max-width:300px">
+    <div class="an-progress"><div class="an-progress-track"><div class="an-progress-fill" style="width:68%"></div></div><div style="font-size:12px;color:var(--ink-2);margin-top:6px">68% · 进行中</div></div>
+    <div class="an-progress"><div class="an-progress-track"><div class="an-progress-fill" style="width:100%;background:#52c41a"></div></div><div style="font-size:12px;color:var(--ink-2);margin-top:6px">100% · 已完成</div></div>
+  </div>`,
+  specs:[["轨道高","8px"],["圆角","4px"],["状态色","#1677ff / #52c41a / #ff4d4f"],["圆形","120px"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"8px",label:"8"}],
+  code:`import { Progress } from 'antd';
+export default () => (
+  <>
+    <Progress percent={68} />
+    <Progress percent={100} status="success" />
+    <Progress percent={50} status="exception" />
+    <Progress type="circle" percent={75} />
+  </>
+);`,
+  codeHtml:`.an-progress-track{height:8px;border-radius:4px;background:#f0f0f0;overflow:hidden}
+.an-progress-fill{height:100%;border-radius:4px;background:#1677ff}
+/* success #52c41a · exception #ff4d4f */`
+},
+{
+  id:"alert",name:"警告提示",en:"Alert",cat:"反馈",artboard:"620×220",
+  tags:["成功","信息","警告","错误"],
+  desc:"警告提示用于展示页面内的反馈信息，支持四种语义类型、可关闭与描述文本。",
+  preview:`<div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:560px">
+    <div class="an-alert info"><span class="ico">ℹ</span><span>信息提示：这是一条需要留意的信息。</span></div>
+    <div class="an-alert success"><span class="ico">✓</span><span>成功提示：操作已成功完成。</span></div>
+    <div class="an-alert warn"><span class="ico">!</span><span>警告提示：请检查输入内容。</span></div>
+    <div class="an-alert error"><span class="ico">✕</span><span>错误提示：操作失败，请重试。</span></div>
+  </div>`,
+  specs:[["类型","success / info / warning / error"],["内边距","11px 14px"],["圆角","6px"],["图标","16px"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"44px",label:"44"}],
+  code:`import { Alert } from 'antd';
+export default () => (
+  <>
+    <Alert type="info" message="信息提示" description="这是一条需要留意的信息。" showIcon />
+    <Alert type="success" message="成功提示" showIcon />
+    <Alert type="warning" message="警告提示" showIcon closable />
+    <Alert type="error" message="错误提示" showIcon />
+  </>
+);`,
+  codeHtml:`.an-alert{display:flex;gap:9px;padding:11px 14px;border-radius:6px;font-size:13px}
+.an-alert-info{background:#e6f4ff;border:1px solid #bae0ff}
+.an-alert-success{background:#f6ffed;border:1px solid #b7eb8f}
+.an-alert-warn{background:#fffbe6;border:1px solid #ffe58f}
+.an-alert-error{background:#fff2f0;border:1px solid #ffccc7}`
+},
+{
+  id:"modal",name:"对话框",en:"Modal",cat:"反馈",artboard:"520×200",
+  tags:["确认","弹窗","遮罩","居中"],
+  desc:"对话框用于需要用户确认或输入信息的场景， interrupts 当前流程，居中显示。",
+  preview:`<div style="width:100%;max-width:420px;border:1px solid var(--line);border-radius:8px;background:var(--artboard);box-shadow:var(--shadow-lg);overflow:hidden">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px;display:flex;justify-content:space-between"><span>确认删除</span><span style="color:var(--ink-3)">×</span></div>
+    <div style="padding:20px;font-size:13px;color:var(--ink-2);line-height:1.7">确定要删除选中的项目吗？此操作不可撤销。</div>
+    <div style="padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px">
+      <button class="an-btn">取消</button><button class="an-btn an-btn-dangerous">确认删除</button>
+    </div>
+  </div>`,
+  specs:[["宽度","520px（默认）"],["遮罩","rgba(0,0,0,.45)"],["圆角","8px"],["位置","居中 · 距顶 100px"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"420px",label:"520"}],
+  code:`import { Modal, Button, message } from 'antd';
+export default () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button danger onClick={() => setOpen(true)}>删除</Button>
+      <Modal title="确认删除" open={open} onOk={() => {setOpen(false);message.success('已删除')}}
+        onCancel={() => setOpen(false)} okText="确认删除" okButtonProps={{danger:true}}>
+        <p>确定要删除选中的项目吗？此操作不可撤销。</p>
+      </Modal>
+    </>
+  );
+};`,
+  codeHtml:`<!-- 遮罩 + 居中弹窗 -->
+<div class="overlay" style="background:rgba(0,0,0,.45)">
+  <div class="modal" style="width:520px;border-radius:8px;background:#fff">
+    <div class="modal-head">确认删除</div>
+    <div class="modal-body">确定要删除吗？</div>
+    <div class="modal-foot">取消 / 确认</div>
+  </div>
+</div>`
+},
+{
+  id:"message",name:"全局提示",en:"Message",cat:"反馈",artboard:"420×130",
+  tags:["轻提示","顶部居中","自动消失"],
+  desc:"全局提示在页面顶部居中显示轻量反馈，3 秒后自动消失，不打断用户操作。",
+  preview:`<div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px">
+    <div style="display:flex;align-items:center;gap:9px;padding:10px 14px;background:var(--artboard);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);font-size:13px"><span style="color:#52c41a">✓</span>操作成功</div>
+    <div style="display:flex;align-items:center;gap:9px;padding:10px 14px;background:var(--artboard);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);font-size:13px"><span style="color:#ff4d4f">✕</span>操作失败</div>
+    <div style="display:flex;align-items:center;gap:9px;padding:10px 14px;background:var(--artboard);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);font-size:13px"><span style="color:#1677ff">ℹ</span>提示信息</div>
+  </div>`,
+  specs:[["位置","顶部居中 · 距顶 24px"],["显示时长","3s"],["圆角","6px"],["层叠","z-index 1000"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"40px",label:"40"}],
+  code:`import { message, Button, Space } from 'antd';
+export default () => (
+  <Space>
+    <Button onClick={() => message.success('操作成功')}>成功</Button>
+    <Button onClick={() => message.error('操作失败')}>失败</Button>
+    <Button onClick={() => message.info('提示信息')}>信息</Button>
+  </Space>
+);`,
+  codeHtml:`<!-- 顶部居中的浮层提示 -->
+<div class="ant-message" style="position:fixed;top:24px;left:50%;
+  transform:translateX(-50%);z-index:1000">
+  <div style="padding:10px 14px;background:#fff;border-radius:6px;
+    box-shadow:0 6px 16px rgba(0,0,0,.08)">✓ 操作成功</div>
+</div>`
+},
+{
+  id:"result",name:"结果页",en:"Result",cat:"反馈",artboard:"460×180",
+  tags:["成功","失败","空权限","返回"],
+  desc:"结果页用于展示操作后的结果状态，如成功、失败、无权限，并提供后续操作入口。",
+  preview:`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+    <div style="width:56px;height:56px;border-radius:50%;background:#f6ffed;color:#52c41a;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700">✓</div>
+    <div style="font-size:18px;font-weight:600;margin-top:4px">提交成功</div>
+    <div style="font-size:13px;color:var(--ink-2)">您的内容已成功提交，我们将尽快处理。</div>
+    <button class="an-btn an-btn-primary" style="margin-top:6px">返回列表</button>
+  </div>`,
+  specs:[["状态","success / error / warning / info"],["图标区","56px"],["标题","18px · 600"],["描述","14px · #8c8c8c"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"56px",label:"56"}],
+  code:`import { Result, Button } from 'antd';
+export default () => (
+  <Result
+    status="success"
+    title="提交成功"
+    subTitle="您的内容已成功提交，我们将尽快处理。"
+    extra={<Button type="primary">返回列表</Button>}
+  />
+);`,
+  codeHtml:`.result-icon{width:56px;height:56px;border-radius:50%;background:#f6ffed;
+  color:#52c41a;display:flex;align-items:center;justify-content:center;font-size:28px}
+.result-title{font-size:18px;font-weight:600;margin-top:12px}
+.result-sub{font-size:14px;color:#8c8c8c}`
+},
+{
+  id:"skeleton",name:"骨架屏",en:"Skeleton",cat:"反馈",artboard:"500×150",
+  tags:["加载","占位","动画","头像"],
+  desc:"骨架屏在数据加载期间展示页面结构占位，减少布局跳动，提升加载体验。",
+  preview:`<div style="width:100%;max-width:400px;display:flex;gap:14px;align-items:flex-start">
+    <div class="an-skel" style="width:40px;height:40px;border-radius:50%;flex:none"></div>
+    <div style="flex:1">
+      <div class="an-skel" style="width:45%;height:14px;margin-bottom:10px"></div>
+      <div class="an-skel" style="width:100%;height:12px;margin-bottom:8px"></div>
+      <div class="an-skel" style="width:85%;height:12px;margin-bottom:8px"></div>
+      <div class="an-skel" style="width:60%;height:12px"></div>
+    </div>
+  </div>`,
+  specs:[["动画","shimmer 1.4s"],["圆角","4px"],["头像","圆形 40px"],["色值","#f0f0f0 → #e6e8eb"]],
+  measures:[{t:"v",l:"20px",top:"34px",h:"12px",label:"12"}],
+  code:`import { Skeleton } from 'antd';
+export default () => (
+  <Skeleton avatar active paragraph={{rows:3}} />
+);`,
+  codeHtml:`.an-skel{height:12px;border-radius:4px;background:linear-gradient(90deg,
+  #f0f0f0 25%,#e6e8eb 37%,#f0f0f0 63%);background-size:400% 100%;
+  animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}`
+},
+{
+  id:"spin",name:"加载中",en:"Spin",cat:"反馈",artboard:"360×100",
+  tags:["加载","旋转","遮罩","指示器"],
+  desc:"加载中指示器用于局部或全局的异步等待状态，支持尺寸与文字描述。",
+  preview:`<div style="display:flex;gap:36px;align-items:center;flex-wrap:wrap">
+    <div class="an-spin"></div>
+    <div style="display:flex;align-items:center;gap:10px"><div class="an-spin" style="width:20px;height:20px;border-width:2px"></div><span style="font-size:13px;color:var(--ink-2)">加载中…</span></div>
+    <div style="display:flex;align-items:center;gap:10px"><div class="an-spin" style="width:36px;height:36px;border-width:3px"></div><span style="font-size:13px;color:var(--ink-2)">请稍候</span></div>
+  </div>`,
+  specs:[["默认尺寸","28px"],["小尺寸","20px"],["大尺寸","36px"],["颜色","#1677ff"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"28px",label:"28"}],
+  code:`import { Spin } from 'antd';
+export default () => (
+  <>
+    <Spin />
+    <Spin size="small" tip="加载中…" />
+    <Spin size="large" />
+  </>
+);`,
+  codeHtml:`.an-spin{width:28px;height:28px;border:3px solid rgba(22,119,255,.2);
+  border-top-color:#1677ff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}`
+},
+{
+  id:"empty",name:"空状态",en:"Empty",cat:"反馈",artboard:"380×150",
+  tags:["暂无数据","占位","插图","描述"],
+  desc:"空状态用于列表或页面暂无数据时的展示，可自定义插图与描述文案。",
+  preview:`<div class="an-empty">
+    <div class="pic">📭</div>
+    <div>暂无数据</div>
+    <button class="an-btn an-btn-sm" style="margin-top:4px">刷新</button>
+  </div>`,
+  specs:[["插图","64px"],["描述","14px · #8c8c8c"],["图片尺寸","120×120（默认）"],["操作按钮","可选"]],
+  measures:[{t:"h",l:"20px",top:"18px",w:"64px",label:"64"}],
+  code:`import { Empty, Button } from 'antd';
+export default () => (
+  <Empty
+    image={Empty.PRESENTED_IMAGE_SIMPLE}
+    description="暂无数据"
+  >
+    <Button size="small">刷新</Button>
+  </Empty>
+);`,
+  codeHtml:`.an-empty{display:flex;flex-direction:column;align-items:center;gap:10px;
+  color:#8c8c8c;font-size:14px;padding:20px}
+.an-empty .pic{width:64px;height:64px;border-radius:50%;background:#f5f5f5;
+  display:flex;align-items:center;justify-content:center;font-size:26px}`
+}
+];
+
+/* ---------- 设计系统资源导航（已按「一个网站一条」去重） ----------
+   去重规则：同一站点只保留主站链接（去掉带 f_link_type 追踪参数的重复文档链接）；
+   Flowbite 条目中混入的 Untitled UI 链接单列为一条资源。 */
+const RESOURCES = [
+  {
+    group:"国内大厂 · B 端 / 政务后台",
+    items:[
+      {name:"Ant Design",en:"蚂蚁集团",desc:"React 企业级 UI 设计语言，政务中台高频使用。本控件库组件规范主来源。",url:"https://ant-design.antgroup.com/index-cn/",tag:"React",color:"#1677ff",note:"本库来源"},
+      {name:"Arco Design",en:"字节跳动",desc:"企业级产品设计系统，组件丰富。本库描述列表合并了它的五档尺寸与四种布局规范。",url:"https://arco.design/",tag:"React",color:"#3370ff",note:"本库来源"},
+      {name:"TDesign",en:"腾讯",desc:"腾讯出品企业级设计体系，含政务行业模板与完整设计资源。",url:"https://tdesign.tencent.com/",tag:"多框架",color:"#0052d9"},
+      {name:"Fusion Design",en:"阿里巴巴",desc:"阿里企业级设计系统，提供政务专区与管控台解决方案。",url:"https://fusion.design/gov/",tag:"React",color:"#5584ff"},
+      {name:"Element Plus",en:"Vue 社区",desc:"基于 Vue 3 的桌面端组件库，国内后台管理广泛使用。",url:"https://element-plus.org/zh-CN/",tag:"Vue 3",color:"#409eff"},
+      {name:"Naive UI",en:"Vue 社区",desc:"Vue 3 组件库，类型完备、主题可定制，轻量现代。",url:"https://www.naiveui.com/zh-CN/os-theme",tag:"Vue 3",color:"#18a058"},
+      {name:"DevUI",en:"华为",desc:"华为企业级前端解决方案，面向云管平台与企业应用。",url:"https://devui.design/home",tag:"Angular",color:"#5e7ce0"},
+      {name:"Semi Design",en:"字节跳动",desc:"字节跳动开源设计系统，设计—代码一致性突出。",url:"https://semi.design/zh-CN/",tag:"React",color:"#7b61ff"},
+      {name:"Ding Design",en:"钉钉",desc:"钉钉企业级设计语言，面向协同办公场景。",url:"https://ding.design/",tag:"企业协同",color:"#1677ff"},
+      {name:"FinDesign",en:"京东金融",desc:"京东金融设计体系，偏金融与数据中台场景。",url:"https://findesign.jd.com/#/home",tag:"金融",color:"#e1251b"}
+    ]
+  },
+  {
+    group:"移动端",
+    items:[
+      {name:"Vant",en:"有赞",desc:"轻量、可靠的移动端 Vue 组件库，电商场景常用。",url:"https://vant-ui.github.io/vant/",tag:"Vue · 移动端",color:"#1989fa"}
+    ]
+  },
+  {
+    group:"海外现代组件库",
+    items:[
+      {name:"shadcn/ui",en:"海外社区",desc:"可复制粘贴的组件集合，基于 Radix + Tailwind，代码即资产。",url:"https://ui.shadcn.com/",tag:"React",color:"#18181b"},
+      {name:"MUI",en:"海外社区",desc:"Material UI，Google Material Design 的 React 实现，生态庞大。",url:"https://mui.com/",tag:"React",color:"#007fff"},
+      {name:"Radix UI",en:"海外社区",desc:"无样式基础组件，专注可访问性与交互逻辑，供自由定制。",url:"https://radix-ui.com/",tag:"无样式",color:"#111827"},
+      {name:"Flowbite",en:"海外社区",desc:"基于 Tailwind CSS 的组件库，提供丰富示例与模板。",url:"https://flowbite.com/",tag:"Tailwind",color:"#1c64f2"},
+      {name:"Untitled UI",en:"海外社区",desc:"高质量 Figma UI Kit 与 React/Tailwind 组件，设计资源完备。",url:"https://www.untitledui.com/",tag:"Figma · React",color:"#7c3aed"}
+    ]
+  },
+  {
+    group:"设计规范 / 设计系统总览",
+    items:[
+      {name:"USWDS",en:"美国政府",desc:"美国 Web 设计系统，政务站点无障碍与规范实践参考。",url:"https://designsystem.digital.gov/",tag:"政务",color:"#005ea2"},
+      {name:"Shopify Polaris",en:"Shopify",desc:"Shopify 电商设计系统，完整的设计原则与组件规范。",url:"https://polaris.shopify.com/",tag:"电商",color:"#008060"}
+    ]
+  }
+];
+
+/* ---------- 分类与渲染 ---------- */
+const CAT_ORDER = ["界面比例", "按钮规范", "Tab 规范", "列表规范", ...SPEC_CATS.slice(1)];
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove("show"),1900);
+}
+
+function codeHighlight(code,type){
+  let s=esc(code);
+  if(type==="jsx"){
+    s=s.replace(/(\/\/[^\n]*)/g,'<span class="tk-com">$1</span>')
+       .replace(/(&quot;[^&]*?&quot;|'[^']*?')/g,'<span class="tk-str">$1</span>')
+       .replace(/\b(import|from|export|default|const|return|function|new|type)\b/g,'<span class="tk-kw">$1</span>')
+       .replace(/(<\/?[A-Z][A-Za-z]*|<\/?[a-z][a-z-]*)/g,'<span class="tk-tag">$1</span>');
+  }else{
+    s=s.replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)/g,'<span class="tk-com">$1</span>')
+       .replace(/(&quot;[^&]*?&quot;|'[^']*?')/g,'<span class="tk-str">$1</span>')
+       .replace(/([.#][a-zA-Z][\w-]*)/g,'<span class="tk-tag">$1</span>')
+       .replace(/\b(background|border|color|height|width|padding|margin|display|flex|font-size|border-radius)\b/g,'<span class="tk-attr">$1</span>');
+  }
+  return s;
+}
+
+let activeCat="all", query="", measuresOn=false;
+
+function renderNav(){
+  const cats=[...new Set(COMPONENTS.map(c=>c.cat))];
+  const designCats=["界面比例","按钮规范","Tab 规范","列表规范"].filter(c=>cats.includes(c));
+  const normalCats=cats.filter(c=>SPEC_CATS.includes(c)&&!designCats.includes(c));
+  const iconGrid='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
+  const iconList='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>';
+  document.getElementById("navSpec").innerHTML=
+    `<button class="nav-item active" data-cat="all">${iconGrid}全部组件<span class="count">${COMPONENTS.length}</span></button>`+
+    designCats.map(c=>`<button class="nav-item" data-cat="${c}">${iconGrid}${c}<span class="count">${COMPONENTS.filter(x=>x.cat===c).length}</span></button>`).join("");
+  document.getElementById("navCats").innerHTML=
+    normalCats.map(c=>`<button class="nav-item" data-cat="${c}">${iconList}${c}<span class="count">${COMPONENTS.filter(x=>x.cat===c).length}</span></button>`).join("");
+  const iconLink='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>';
+  const resCount=RESOURCES.reduce((n,g)=>n+g.items.length,0);
+  document.getElementById("navRes").innerHTML=
+    `<button class="nav-item" data-cat="__resources__">${iconLink}资源导航<span class="count">${resCount}</span></button>`;
+  document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");activeCat=b.dataset.cat;render();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }));
+}
+
+function measureHTML(m){
+  if(m.t==="h") return `<div class="measure h" style="left:${m.l};top:${m.top};width:${m.w}"><span>${m.label}</span></div>`;
+  if(m.t==="v") return `<div class="measure v" style="left:${m.l};top:${m.top};height:${m.h}"><span>${m.label}</span></div>`;
+  return `<div class="measure callout" style="left:${m.l};top:${m.top}"><span>${m.label}</span></div>`;
+}
+
+function cardHTML(c,idx){
+  const specs=(c.specs||[]).map(s=>`<div class="spec"><div class="k">${esc(s[0])}</div><div class="v">${esc(s[1])}</div></div>`).join("");
+  const meas=(c.measures||[]).map(measureHTML).join("");
+  return `<article class="card" data-cat="${c.cat}" data-id="${c.id}">
+    <div class="card-head">
+      <span class="tag">${esc(c.cat)}</span>
+      <div class="names"><h3>${esc(c.name)}</h3><span class="en">${esc(c.en)}</span></div>
+      <span class="spacer"></span>
+      <button class="mini-btn" data-copy="${idx}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制 React 代码</button>
+      <div class="desc">${esc(c.desc)}</div>
+    </div>
+    <div class="canvas">
+      <div class="board-wrap">
+        <div class="board-label">${esc(c.en)} · ${c.artboard||"AUTO"} px</div>
+        <div class="board" style="${c.boardStyle||""}">
+          ${c.preview}
+          <div class="sel-box"><i></i><i></i><i></i><i></i></div>
+          ${meas}
+        </div>
+      </div>
+    </div>
+    <div class="specs">${specs}</div>
+    <details class="code-fold">
+      <summary>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        查看代码
+        <span class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-3 3 3 3m8-6 3 3-3 3M14 5l-4 14"/></svg>React · HTML / CSS</span>
+      </summary>
+      <div class="code-tabs">
+        <button class="code-tab active" data-tab="react" data-idx="${idx}">React · Ant Design</button>
+        <button class="code-tab" data-tab="html" data-idx="${idx}">HTML / CSS</button>
+      </div>
+      <div class="code-block">
+        <button class="copy-code" data-copy="${idx}">复制</button>
+        <pre data-code="${idx}" data-view="react">${codeHighlight(c.code,"jsx")}</pre>
+        <pre data-code="${idx}" data-view="html" style="display:none">${codeHighlight(c.codeHtml||c.code,"css")}</pre>
+      </div>
+    </details>
+  </article>`;
+}
+
+function renderResources(){
+  const kw=query.trim().toLowerCase();
+  const el=document.getElementById("content");
+  let total=0;
+  const html=RESOURCES.map(g=>{
+    const items=g.items.filter(r=>!kw||(r.name+r.en+r.desc+r.tag+r.url).toLowerCase().includes(kw));
+    if(!items.length)return "";
+    total+=items.length;
+    return `<div class="res-group">
+      <div class="section-head"><h2>${esc(g.group)}</h2><span class="en">${items.length} sites</span><span class="line"></span></div>
+      <div class="res-grid">${items.map(r=>{
+        const initial=r.name.replace(/[^A-Za-z0-9\u4e00-\u9fa5]/g,"").slice(0,2).toUpperCase();
+        return `<a class="res-item" href="${r.url}" target="_blank" rel="noopener noreferrer">
+          <div class="res-top">
+            <div class="res-mark" style="background:${r.color}">${esc(initial)}</div>
+            <div class="res-names"><b>${esc(r.name)}</b><span>${esc(r.en)}</span></div>
+            <span class="res-tag">${esc(r.tag)}</span>
+          </div>
+          <div class="res-desc">${esc(r.desc)}</div>
+          <div class="res-foot">
+            ${r.note?`<span class="res-note">${esc(r.note)}</span>`:""}
+            <span class="res-link">访问官网<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg></span>
+          </div>
+        </a>`;
+      }).join("")}</div>
+    </div>`;
+  }).join("");
+  if(!total){el.innerHTML=`<div class="empty-state">没有匹配「${esc(query)}」的资源网站</div>`;return}
+  const hint=`<div class="meta-chip" style="margin-bottom:4px"><i></i>已去重：同一站点仅保留主站链接，共 ${total} 个设计系统资源</div>`;
+  el.innerHTML=hint+html;
+}
+
+function render(){
+  if(activeCat==="__resources__"){renderResources();return}
+  const kw=query.trim().toLowerCase();
+  const list=COMPONENTS.filter(c=>{
+    if(activeCat!=="all"&&c.cat!==activeCat)return false;
+    if(!kw)return true;
+    return (c.name+c.en+c.desc+(c.tags||[]).join("")).toLowerCase().includes(kw);
+  });
+  const el=document.getElementById("content");
+  if(!list.length){el.innerHTML=`<div class="empty-state">没有匹配「${esc(query)}」的组件</div>`;return}
+  const groups={};
+  list.forEach((c,i)=>{(groups[c.cat]=groups[c.cat]||[]).push({c,idx:COMPONENTS.indexOf(c)})});
+  el.innerHTML=Object.keys(groups).map(cat=>{
+    const arr=groups[cat];
+    return `<div class="section-head" id="sec-${cat}"><h2>${esc(cat)}</h2><span class="en">${arr.length} components</span><span class="line"></span><span class="n">${esc(arr[0].c.en.split(" ")[0])}</span></div>`+
+      arr.map(o=>cardHTML(o.c,o.idx)).join("");
+  }).join("");
+  bindCards();
+}
+
+function bindCards(){
+  document.querySelectorAll(".code-tab").forEach(t=>t.addEventListener("click",()=>{
+    const idx=t.dataset.idx,tab=t.dataset.tab;
+    const card=t.closest(".card");
+    card.querySelectorAll(".code-tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    card.querySelectorAll("pre[data-code]").forEach(p=>p.style.display=p.dataset.view===tab?"block":"none");
+  }));
+  document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>{
+    const c=COMPONENTS[+b.dataset.copy];
+    copy(c.code);
+    if(b.classList.contains("copy-code")){b.textContent="已复制";b.classList.add("ok");setTimeout(()=>{b.textContent="复制";b.classList.remove("ok")},1600)}
+    else toast("已复制 "+c.en+" 的 React 代码");
+  }));
+}
+
+function copy(text){
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text))}
+  else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");toast("已复制到剪贴板")}catch(e){toast("复制失败，请手动选择代码")}
+  document.body.removeChild(ta);
+}
+
+/* ---------- 主题 ---------- */
+function applyTheme(dark){
+  document.body.classList.toggle("dark",dark);
+  document.getElementById("themeLabel").textContent=dark?"浅色":"深色";
+  const ic=document.getElementById("themeIcon");
+  ic.innerHTML=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+}
+(function initTheme(){
+  let d=false;
+  try{const v=localStorage.getItem(THEME_KEY);d=v!=null?JSON.parse(v):window.matchMedia("(prefers-color-scheme: dark)").matches}catch(e){}
+  applyTheme(d);
+})();
+document.getElementById("btnTheme").addEventListener("click",()=>{
+  const dark=!document.body.classList.contains("dark");
+  applyTheme(dark);
+  try{localStorage.setItem(THEME_KEY,JSON.stringify(dark))}catch(e){}
+});
+document.getElementById("btnBack").addEventListener("click",()=>{location.href="index.html"});
+
+/* ---------- 交互 ---------- */
+document.getElementById("btnMeasure").addEventListener("click",e=>{
+  measuresOn=!measuresOn;
+  document.body.classList.toggle("show-meas",measuresOn);
+  e.currentTarget.classList.toggle("on",measuresOn);
+});
+document.getElementById("search").addEventListener("input",e=>{query=e.target.value;render()});
+
+/* ---------- 启动 ---------- */
+document.getElementById("statComp").textContent=COMPONENTS.length;
+document.getElementById("statCat").textContent=new Set(COMPONENTS.map(c=>c.cat)).size;
+document.getElementById("statRes").textContent=RESOURCES.reduce((n,g)=>n+g.items.length,0);
+renderNav();
+render();
+</script>
+</body>
+</html>
