@@ -89,7 +89,10 @@ a{color:inherit;text-decoration:none}
 .stage-scroll{flex:1;overflow-y:auto;padding:30px 24px 80px}
 .stage-scroll::-webkit-scrollbar{width:7px}
 .stage-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
-.artboard{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);min-height:calc(100vh - 170px);overflow:hidden}
+.artboard{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);min-height:calc(100vh - 170px);overflow:hidden;transition:width .25s ease,max-width .25s ease}
+.artboard.is-phone{border-radius:28px}
+.artboard.size-tag::before{content:attr(data-size);position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--accent-ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap;z-index:3}
+.artboard-wrap{position:relative;max-width:100%;margin:0 auto}
 .artboard-head{padding:24px 26px 18px;border-bottom:1px solid var(--line)}
 .artboard-head h2{font-size:19px;font-weight:800}
 .artboard-head p{font-size:12px;color:var(--ink-3);margin-top:5px}
@@ -156,6 +159,31 @@ a{color:inherit;text-decoration:none}
 .field .hint{font-size:10.5px;color:var(--ink-3);margin-top:4px;line-height:1.5}
 .props-actions{display:flex;gap:7px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .props-actions button{flex:1}
+
+/* 画布尺寸选择器（Sketch 风格） */
+.size-panel{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.size-tabs{display:flex;gap:4px;background:var(--bg-soft);border-radius:9px;padding:3px;margin-bottom:12px}
+.size-tab{flex:1;padding:6px 4px;border-radius:7px;font-size:11.5px;font-weight:700;color:var(--ink-3);text-align:center;transition:.15s}
+.size-tab:hover{color:var(--ink)}
+.size-tab.active{background:var(--card);color:var(--accent-ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.size-list{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow-y:auto;padding-right:2px}
+.size-list::-webkit-scrollbar{width:5px}
+.size-list::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.size-opt{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;transition:.15s}
+.size-opt:hover{border-color:var(--accent)}
+.size-opt.active{border-color:var(--accent);background:var(--accent-soft)}
+.size-opt .ic{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:5px;background:var(--bg-soft);color:var(--ink-3);flex:none}
+.size-opt.active .ic{background:var(--accent);color:#fff}
+.size-opt .ic svg{width:13px;height:13px}
+.size-opt .nm{font-size:11.5px;font-weight:700;color:var(--ink);line-height:1.3}
+.size-opt .dim{font-size:10px;color:var(--ink-3);font-family:var(--mono);margin-top:1px}
+.size-opt .badge{margin-left:auto;font-size:9px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:4px;padding:1px 5px}
+.size-custom{display:flex;gap:6px;margin-top:9px}
+.size-custom input{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--card);font-size:11.5px;font-family:var(--mono);outline:none}
+.size-custom input:focus{border-color:var(--accent)}
+.size-apply{width:100%;margin-top:7px;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink-2);font-size:11.5px;font-weight:700}
+.size-apply:hover{border-color:var(--accent);color:var(--accent-ink)}
+.size-note{font-size:10px;color:var(--ink-3);line-height:1.5;margin-top:8px}
 
 /* Toast */
 .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:#fff;padding:10px 18px;border-radius:10px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:var(--shadow-lg)}
@@ -241,7 +269,8 @@ a{color:inherit;text-decoration:none}
       </div>
     </div>
     <div class="stage-scroll" id="stageScroll">
-      <div class="artboard">
+      <div class="artboard-wrap">
+      <div class="artboard" id="artboard" data-size="1440 × 900">
         <div class="artboard-head">
           <h2 id="formTitle">未命名表单</h2>
           <p id="formDesc">从左侧拖入组件，开始搭建你的页面</p>
@@ -254,11 +283,30 @@ a{color:inherit;text-decoration:none}
           </div>
         </div>
       </div>
+      </div>
     </div>
   </main>
 
   <!-- 右：属性面板 -->
   <aside class="panel props" id="propsPanel">
+    <div class="size-panel">
+      <div class="props-head" style="margin-bottom:10px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+        画布尺寸
+      </div>
+      <div class="size-tabs" id="sizeTabs">
+        <button class="size-tab active" data-cat="pc">电脑</button>
+        <button class="size-tab" data-cat="pad">平板</button>
+        <button class="size-tab" data-cat="phone">手机</button>
+      </div>
+      <div class="size-list" id="sizeList"></div>
+      <div class="size-custom">
+        <input type="number" id="cw" placeholder="宽" min="200" max="5000">
+        <input type="number" id="ch" placeholder="高" min="200" max="5000">
+      </div>
+      <button class="size-apply" id="sizeApply">应用自定义尺寸</button>
+      <div class="size-note">尺寸按 CSS 逻辑像素（Sketch / Figma 画板标准），画布自动等比缩放显示。</div>
+    </div>
     <div class="props-head">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       组件属性
@@ -572,8 +620,9 @@ function buildHTML(){
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(document.getElementById('formTitle').textContent)}</title>
+<!-- 画板规范：${esc(curSize.name)} · ${curSize.w} × ${curSize.h}（CSS 逻辑像素） -->
 </head>
-<body style="max-width:720px;margin:40px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#17181c">
+<body style="max-width:${curSize.w}px;margin:40px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#17181c">
 <h1 style="margin-bottom:6px">${esc(document.getElementById('formTitle').textContent)}</h1>
 <p style="color:#888;margin-bottom:24px">${esc(document.getElementById('formDesc').textContent)}</p>
   ${body}
@@ -639,8 +688,103 @@ document.getElementById("btnTheme").addEventListener("click",()=>{
   try{localStorage.setItem(THEME_KEY,JSON.stringify(dark))}catch(e){}
 });
 
+/* ============ 画布尺寸（Sketch / Figma 画板规范 · 2026 最新机型）============ */
+// CSS 逻辑像素；group: pc / pad / phone
+const SCREEN_PRESETS=[
+  // 电脑 / 笔记本
+  {id:'desktop-1440',cat:'pc',name:'Desktop · 通用网页',w:1440,h:900,hot:true},
+  {id:'desktop-1280',cat:'pc',name:'Laptop · 1366',w:1366,h:768},
+  {id:'macbook-14',cat:'pc',name:'MacBook Pro 14″ M5',w:1512,h:982},
+  {id:'macbook-16',cat:'pc',name:'MacBook Pro 16″ M5',w:1728,h:1117},
+  {id:'fullhd',cat:'pc',name:'Full HD · 1080p',w:1920,h:1080},
+  {id:'qhd',cat:'pc',name:'QHD · 1440p',w:2560,h:1440},
+  // 平板
+  {id:'ipad-pro-13',cat:'pad',name:'iPad Pro 13″ M5',w:1032,h:1376,hot:true},
+  {id:'ipad-pro-11',cat:'pad',name:'iPad Pro 11″ M5',w:834,h:1210},
+  {id:'ipad-air-13',cat:'pad',name:'iPad Air 13″ M3',w:1024,h:1366},
+  {id:'ipad-air-11',cat:'pad',name:'iPad Air 11″ M3',w:820,h:1180},
+  {id:'ipad-mini',cat:'pad',name:'iPad mini A17 Pro',w:744,h:1133},
+  // 手机（2026 最新）
+  {id:'ip17pm',cat:'phone',name:'iPhone 17 Pro Max',w:440,h:956,hot:true},
+  {id:'ip17pro',cat:'phone',name:'iPhone 17 Pro / 17',w:402,h:874},
+  {id:'ip-air',cat:'phone',name:'iPhone Air',w:420,h:912},
+  {id:'ip16e',cat:'phone',name:'iPhone 16e',w:390,h:844},
+  {id:'ip-se',cat:'phone',name:'iPhone SE 3',w:375,h:667},
+  {id:'pixel-11',cat:'phone',name:'Google Pixel 11',w:412,h:924},
+  {id:'galaxy-s26',cat:'phone',name:'Samsung Galaxy S26',w:360,h:780},
+  {id:'android',cat:'phone',name:'Android 通用',w:360,h:800},
+];
+const SIZE_KEY='tangprop_modules_size';
+let sizeCat='pc';
+let curSize={w:1440,h:900,name:'Desktop · 通用网页'};
+
+const sizeIcon=(cat)=>cat==='phone'
+  ? '<rect x="7" y="3" width="10" height="18" rx="2"/>'
+  : cat==='pad'
+    ? '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M10 5h4"/>'
+    : '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 20h8M12 17v3"/>';
+
+function renderSizeList(){
+  const box=document.getElementById('sizeList');
+  const list=SCREEN_PRESETS.filter(p=>p.cat===sizeCat);
+  box.innerHTML=list.map(p=>{
+    const active=(curSize.w===p.w&&curSize.h===p.h);
+    return `<div class="size-opt ${active?'active':''}" data-id="${p.id}">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${sizeIcon(p.cat)}</svg></span>
+      <span><span class="nm">${esc(p.name)}</span><span class="dim" style="display:block">${p.w} × ${p.h}</span></span>
+      ${p.hot?'<span class="badge">常用</span>':''}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.size-opt').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const p=SCREEN_PRESETS.find(x=>x.id===el.dataset.id);
+      applySize(p.w,p.h,p.name);
+    });
+  });
+}
+
+function applySize(w,h,name){
+  w=Math.max(200,Math.min(5000,Math.round(+w||1440)));
+  h=Math.max(200,Math.min(5000,Math.round(+h||900)));
+  curSize={w,h,name:name||`自定义 ${w} × ${h}`};
+  const art=document.getElementById('artboard');
+  const label=`${curSize.name} · ${w} × ${h}`;
+  art.dataset.size=label;
+  art.classList.toggle('size-tag',true);
+  art.classList.toggle('is-phone',w<=500);
+  // 等比缩放：让画板宽度适配可用舞台宽度
+  const stage=document.getElementById('stageScroll');
+  const avail=(stage?stage.clientWidth:900)-48;
+  const shown=Math.min(w,avail);
+  art.style.width=shown+'px';
+  art.style.maxWidth='100%';
+  art.style.minHeight=Math.round(shown*h/w)+'px';
+  document.getElementById('cw').value=w;
+  document.getElementById('ch').value=h;
+  try{localStorage.setItem(SIZE_KEY,JSON.stringify(curSize))}catch(e){}
+  renderSizeList();
+  toast(`画布已切换：${w} × ${h}`);
+}
+
+function initSize(){
+  try{const v=JSON.parse(localStorage.getItem(SIZE_KEY)||'null');if(v&&v.w&&v.h)curSize=v;}catch(e){}
+  document.querySelectorAll('.size-tab').forEach(t=>t.addEventListener('click',()=>{
+    document.querySelectorAll('.size-tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');sizeCat=t.dataset.cat;renderSizeList();
+  }));
+  document.getElementById('sizeApply').addEventListener('click',()=>{
+    const w=+document.getElementById('cw').value,h=+document.getElementById('ch').value;
+    if(!w||!h)return toast('请填写宽和高');
+    applySize(w,h);
+  });
+  // 窗口变化时重算缩放
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>applySize(curSize.w,curSize.h,curSize.name),150)});
+  renderSizeList();
+  applySize(curSize.w,curSize.h,curSize.name);
+}
+
 /* ============ 启动 ============ */
-renderLib(); load(); renderCanvas();
+renderLib(); load(); renderCanvas(); initSize();
 </script>
 </body>
 </html>
