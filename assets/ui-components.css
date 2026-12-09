@@ -542,3 +542,174 @@
   .hero h1{font-size:24px}
   .main{padding:0 13px 70px}
 }
+
+/* ============ 资源导航补充：多设计系统规范控件（an2-*） ============ */
+/* —— 跨系统对照表 —— */
+.an2-xref{width:100%;display:flex;flex-direction:column;background:#f0f0f0;border:1px solid #f0f0f0;border-radius:8px;overflow:hidden;gap:1px}
+.an2-xrow{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 12px;background:#fff}
+.an2-xsys{font-size:11px;font-weight:700;color:#595959;letter-spacing:.1px}
+.an2-xnum{font-size:10px;color:#8c8c8c;font-family:var(--mono,ui-monospace,monospace);white-space:nowrap}
+.an2-xbtn{display:inline-flex;align-items:center;justify-content:center;border:0;color:#fff;font-size:12.5px;font-weight:500;font-family:inherit;height:30px;padding:0 14px;cursor:default;line-height:1}
+.an2-xinp{width:190px;height:30px;border:1px solid #d9d9d9;padding:0 10px;font-size:12.5px;font-family:inherit;color:#1f1f1f;background:#fff;outline:none;line-height:1.5}
+
+/* —— 穿梭框 —— */
+.an2-transfer{display:flex;align-items:stretch;gap:10px;width:100%;max-width:520px}
+.an2-tr-panel{flex:1;border:1px solid #d9d9d9;border-radius:6px;background:#fff;overflow:hidden;min-width:0}
+.an2-tr-head{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;background:#fafafa;border-bottom:1px solid #f0f0f0;font-size:11.5px;font-weight:600;color:#595959}
+.an2-tr-list{padding:4px 0}
+.an2-tr-item{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;font-size:12px;color:#1f1f1f}
+.an2-tr-item.dis{color:#bfbfbf;background:#f5f5f5}
+.an2-tr-mid{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.an2-tr-btn{width:24px;height:24px;border:1px solid #d9d9d9;border-radius:4px;background:#fff;color:#1677ff;font-size:13px;line-height:1;cursor:default}
+.an2-tr-btn.off{color:#d9d9d9}
+.an2-cb{width:13px;height:13px;border:1px solid #d9d9d9;border-radius:2px;background:#fff;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:#fff;line-height:1}
+.an2-cb.on{background:#1677ff;border-color:#1677ff}
+.an2-cb.on::after{content:"✓"}
+
+/* —— 分段控制器 —— */
+.an2-seg{display:inline-flex;align-self:flex-start;padding:2px;background:#f5f5f5;border-radius:6px;gap:2px}
+.an2-seg>span{padding:0 14px;height:26px;display:inline-flex;align-items:center;font-size:12.5px;color:#595959;border-radius:4px;cursor:default;transition:.2s}
+.an2-seg>span.on{background:#fff;color:#1f1f1f;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.03)}
+.an2-seg.card{background:transparent;border:1px solid #d9d9d9;gap:0;padding:0}
+.an2-seg.card>span{border-radius:0;height:30px;border-right:1px solid #d9d9d9}
+.an2-seg.card>span:last-child{border-right:0}
+.an2-seg.card>span.on{background:#e6f4ff;color:#1677ff;box-shadow:none;border-radius:0}
+
+/* —— 输入状态 —— */
+.an2-fields{display:flex;flex-direction:column;gap:11px;width:100%;max-width:400px}
+.an2-field{display:flex;flex-direction:column;gap:4px}
+.an2-field .lb{font-size:11px;font-weight:600;color:#8c8c8c}
+.an2-field .inp{height:32px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;padding:0 11px;font-size:13px;color:#1f1f1f;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.an2-field .tip{font-size:10.5px;color:#8c8c8c;line-height:1.4}
+.an2-field.err .inp{border-color:#ff4d4f;background:#fff}
+.an2-field.err .tip{color:#ff4d4f}
+.an2-field.warn .inp{border-color:#faad14}
+.an2-field.warn .tip{color:#faad14}
+.an2-field.ok .inp{border-color:#52c41a}
+.an2-field.ok .tip{color:#52c41a}
+.an2-field.focus .inp{border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.an2-field.dis .inp{border-color:#d9d9d9;background:#f5f5f5;color:#bfbfbf}
+.an2-ficon{font-size:11px;font-weight:700;width:13px;text-align:center;line-height:1}
+
+/* —— 日期范围 —— */
+.an2-dr{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px}
+.an2-dr-row{display:flex;align-items:center;gap:8px}
+.an2-dr-inp{flex:1;height:32px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12.5px;color:#1f1f1f;font-family:var(--mono,ui-monospace,monospace)}
+.an2-dr-inp.act{border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.an2-dr-sep{font-size:11px;color:#bfbfbf}
+.an2-dr-btn{height:32px;padding:0 12px;border-radius:6px;background:#1677ff;color:#fff;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;border:0}
+.an2-dr-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;border:1px solid #f0f0f0;border-radius:8px;padding:8px;background:#fff}
+.an2-dr-cal span{height:24px;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#595959;border-radius:3px;font-family:var(--mono,ui-monospace,monospace)}
+.an2-dr-cal span.dim{color:#d9d9d9}
+.an2-dr-cal span.in{background:#e6f4ff;color:#1677ff;border-radius:0}
+.an2-dr-cal span.end{background:#1677ff;color:#fff;font-weight:700;border-radius:3px}
+
+/* —— 拖拽上传 —— */
+.an2-drop{width:100%;max-width:440px;border:1px dashed #d9d9d9;border-radius:8px;background:#fafafa;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.an2-drop .t{font-size:13px;color:#1f1f1f}
+.an2-drop .t b{color:#1677ff;font-weight:600}
+.an2-drop .h{font-size:11px;color:#8c8c8c;line-height:1.6}
+.an2-drop .f{display:flex;align-items:center;gap:9px;width:100%;margin-top:4px;padding:7px 10px;background:#fff;border:1px solid #f0f0f0;border-radius:6px;font-size:11.5px;color:#595959}
+.an2-drop .bar{flex:1;height:3px;border-radius:2px;background:#f0f0f0;overflow:hidden}
+.an2-drop .bar i{display:block;height:100%;background:#1677ff;border-radius:2px}
+
+/* —— 标签输入 —— */
+.an2-tagbox{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-height:34px;padding:4px 7px;border:1px solid #1677ff;border-radius:6px;background:#fff;box-shadow:0 0 0 2px rgba(22,119,255,.1);max-width:400px}
+.an2-tagbox i.tg{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 6px 0 8px;background:#f5f5f5;border-radius:4px;font-size:11.5px;color:#595959;font-style:normal}
+.an2-tagbox i.tg b{color:#bfbfbf;font-weight:400;font-size:12px;line-height:1}
+.an2-tagbox input{border:0;outline:none;flex:1;min-width:70px;font-size:12.5px;font-family:inherit;color:#1f1f1f;background:transparent;height:24px}
+.an2-caret{display:inline-block;width:1px;height:13px;background:#1677ff;animation:an2blink 1.1s steps(1) infinite;vertical-align:-2px}
+@keyframes an2blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* —— 统计数值 —— */
+.an2-kpi{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border:1px solid #f0f0f0;border-radius:8px;background:#fff;min-width:200px}
+.an2-kpi .k{font-size:11.5px;color:#8c8c8c}
+.an2-kpi .v{font-size:26px;font-weight:700;letter-spacing:-.6px;color:#1f1f1f;line-height:1.2;font-variant-numeric:tabular-nums}
+.an2-kpi .v em{font-style:normal;font-size:15px;font-weight:600;color:#8c8c8c;margin-right:3px}
+.an2-kpi .d{font-size:11px;color:#8c8c8c;display:flex;align-items:center;gap:5px}
+.an2-kpi .d b{font-weight:600}
+.an2-kpi .up b{color:#f5222d}
+.an2-kpi .dn b{color:#00b42a}
+
+/* —— 进度环 —— */
+.an2-ring{position:relative;width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.an2-ring .hole{width:80px;height:80px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.an2-ring .pct{font-size:17px;font-weight:700;color:#1f1f1f;line-height:1;font-variant-numeric:tabular-nums}
+.an2-ring .cap{font-size:9.5px;color:#8c8c8c;margin-top:2px}
+
+/* —— 图片预览 —— */
+.an2-viewer{display:flex;gap:10px;align-items:flex-start;width:100%;max-width:460px}
+.an2-viewer .thumbs{display:flex;flex-direction:column;gap:6px}
+.an2-viewer .th{width:42px;height:32px;border-radius:5px;border:1px solid #f0f0f0;overflow:hidden}
+.an2-viewer .th.on{border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.16)}
+.an2-viewer .big{position:relative;flex:1;height:150px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fafafa;border:1px solid #f0f0f0}
+.an2-viewer .tools{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:1px;background:rgba(0,0,0,.72);border-radius:6px;padding:3px}
+.an2-viewer .tools span{width:24px;height:20px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;border-radius:4px}
+.an2-viewer .tools span.on{background:rgba(255,255,255,.18)}
+.an2-viewer .idx{position:absolute;right:8px;top:8px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-family:var(--mono,ui-monospace,monospace)}
+
+/* —— 评论 —— */
+.an2-cmt{display:flex;gap:10px;width:100%;max-width:420px}
+.an2-cmt .av{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+.an2-cmt .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.an2-cmt .hd{font-size:11.5px;color:#1f1f1f;font-weight:600;display:flex;align-items:center;gap:6px}
+.an2-cmt .hd em{font-style:normal;font-weight:400;color:#bfbfbf;font-size:10.5px}
+.an2-cmt .tx{font-size:12px;color:#434343;line-height:1.6}
+.an2-cmt .ac{display:flex;gap:12px;font-size:10.5px;color:#8c8c8c}
+.an2-cmt .ac b{color:#1677ff;font-weight:600}
+.an2-cmt .sub{margin-top:6px;padding:7px 9px;background:#fafafa;border-radius:6px;font-size:11.5px;color:#595959;line-height:1.6}
+
+/* —— 头像组 —— */
+.an2-avgroup{display:flex;align-items:center}
+.an2-avgroup .a{width:30px;height:30px;border-radius:50%;border:2px solid #fff;margin-left:-8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.2px}
+.an2-avgroup .a:first-child{margin-left:0}
+.an2-avgroup .more{background:#f0f0f0;color:#595959;font-size:10px}
+
+/* —— 侧边导航 —— */
+.an2-side{width:178px;border:1px solid #f0f0f0;border-radius:8px;background:#fff;padding:8px 6px;display:flex;flex-direction:column;gap:1px}
+.an2-side .grp{font-size:9.5px;font-weight:700;letter-spacing:.9px;color:#bfbfbf;padding:8px 8px 4px;text-transform:uppercase}
+.an2-side .it{display:flex;align-items:center;gap:8px;height:29px;padding:0 8px;border-radius:6px;font-size:12px;color:#595959}
+.an2-side .it i{width:13px;height:13px;border-radius:3px;background:#e8e8e8;flex:none}
+.an2-side .it.on{background:#e6f4ff;color:#1677ff;font-weight:600}
+.an2-side .it.on i{background:#1677ff}
+.an2-side .it span.c{margin-left:auto;font-size:9.5px;color:#bfbfbf;font-family:var(--mono,ui-monospace,monospace)}
+
+/* —— 下拉按钮 —— */
+.an2-split{display:flex;flex-direction:column;gap:0;align-items:flex-start}
+.an2-split .grp{display:inline-flex}
+.an2-split .m{height:32px;padding:0 13px;background:#1677ff;color:#fff;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;border-radius:6px 0 0 6px}
+.an2-split .ar{width:28px;height:32px;background:#1677ff;color:#fff;display:inline-flex;align-items:center;justify-content:center;border-radius:0 6px 6px 0;border-left:1px solid rgba(255,255,255,.28);font-size:11px}
+.an2-split .menu{margin-top:4px;background:#fff;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.04);padding:4px;min-width:132px;display:flex;flex-direction:column;gap:1px}
+.an2-split .menu span{display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 9px;border-radius:5px;font-size:12px;color:#1f1f1f}
+.an2-split .menu span.on{background:#f5f5f5}
+.an2-split .menu span em{font-style:normal;font-size:10px;color:#bfbfbf;font-family:var(--mono,ui-monospace,monospace)}
+.an2-split .menu hr{border:0;border-top:1px solid #f0f0f0;margin:3px 0}
+
+/* —— 命令面板 —— */
+.an2-cmd{width:100%;max-width:380px;background:#fff;border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.16),0 0 0 1px rgba(0,0,0,.05);overflow:hidden}
+.an2-cmd .sr{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-bottom:1px solid #f0f0f0}
+.an2-cmd .sr .q{flex:1;font-size:12.5px;color:#1f1f1f}
+.an2-cmd .sr .kbd{font-size:9.5px;color:#8c8c8c;background:#f5f5f5;border-radius:4px;padding:1px 5px;font-family:var(--mono,ui-monospace,monospace)}
+.an2-cmd .gl{font-size:9.5px;font-weight:700;letter-spacing:.7px;color:#bfbfbf;padding:7px 12px 3px;text-transform:uppercase}
+.an2-cmd .it{display:flex;align-items:center;gap:9px;height:30px;padding:0 10px;margin:0 5px;border-radius:6px;font-size:12px;color:#434343}
+.an2-cmd .it.on{background:#f5f5f5}
+.an2-cmd .it i{width:15px;height:15px;border-radius:4px;background:#f0f0f0;flex:none}
+.an2-cmd .it.on i{background:#d9d9d9}
+.an2-cmd .it em{margin-left:auto;font-style:normal;font-size:9.5px;color:#bfbfbf;font-family:var(--mono,ui-monospace,monospace)}
+.an2-cmd .ft{border-top:1px solid #f0f0f0;padding:5px 12px;display:flex;gap:12px;font-size:9.5px;color:#8c8c8c}
+
+/* —— 全局横幅 —— */
+.an2-banner{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:8px;font-size:12px;line-height:1.55;width:100%;max-width:460px;border:1px solid transparent}
+.an2-banner .ic{width:16px;height:16px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;margin-top:1px}
+.an2-banner .bd{flex:1;min-width:0}
+.an2-banner .bd b{font-weight:700;margin-right:4px}
+.an2-banner .go{font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.an2-banner .x{color:inherit;opacity:.5;font-size:13px;line-height:1;padding:0 2px}
+.an2-banner.info{background:#e6f4ff;border-color:#91caff;color:#0958d9}
+.an2-banner.info .ic{background:#1677ff}
+.an2-banner.ok{background:#f6ffed;border-color:#b7eb8f;color:#389e0d}
+.an2-banner.ok .ic{background:#52c41a}
+.an2-banner.warn{background:#fffbe6;border-color:#ffe58f;color:#ad6800}
+.an2-banner.warn .ic{background:#faad14}
+.an2-banner.err{background:#fff2f0;border-color:#ffccc7;color:#cf1322}
+.an2-banner.err .ic{background:#ff4d4f}

@@ -597,6 +597,7 @@ body.dark .an-calendar-h{color:#e8eaed}
   .main{padding:0 13px 70px}
 }
 </style>
+<link rel="stylesheet" href="assets/ui-extra.css">
 </head>
 <body>
 
@@ -670,6 +671,7 @@ body.dark .an-calendar-h{color:#e8eaed}
 
 <div class="toast" id="toast"></div>
 
+<script src="assets/ui-extra.js"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -2718,6 +2720,12 @@ document.getElementById("btnMeasure").addEventListener("click",e=>{
 document.getElementById("search").addEventListener("input",e=>{query=e.target.value;render()});
 
 /* ---------- 启动 ---------- */
+/* 并入资源导航补充控件（assets/ui-extra.js → window.UI_COMPONENTS） */
+if(window.UI_COMPONENTS&&window.UI_COMPONENTS.length){
+  window.UI_COMPONENTS.forEach(function(c){
+    if(!COMPONENTS.some(function(x){return x.id===c.id;})) COMPONENTS.push(c);
+  });
+}
 document.getElementById("statComp").textContent=COMPONENTS.length;
 document.getElementById("statCat").textContent=new Set(COMPONENTS.map(c=>c.cat)).size;
 document.getElementById("statRes").textContent=RESOURCES.reduce((n,g)=>n+g.items.length,0);

@@ -119,6 +119,7 @@ def convert(css, keyframes):
 
 
 src = open(SRC, encoding="utf-8").read()
+raw = src
 src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)   # 先去掉注释，避免注释被当成选择器前缀
 kf = []
 scoped = convert(src, kf)
@@ -133,3 +134,16 @@ header = (
 )
 open(OUT, "w", encoding="utf-8").write(header + scoped)
 print("written", OUT, len(scoped), "chars; keyframes:", kf)
+
+# 同步抽出 an2-* 补充样式，供 components.html（无作用域）单独引用
+MARK = "/* ============ 资源导航补充"
+EXTRA_OUT = "assets/ui-extra.css"
+if MARK in raw:
+    extra = raw[raw.index(MARK):]
+    extra_head = (
+        "/* 自动生成：assets/ui-components.css 中 an2-* 段的副本（不带作用域）\n"
+        "   用途：components.html 引用资源导航补充控件的样式。\n"
+        "   重新生成：python3 tools/scope-ui-css.py */\n\n"
+    )
+    open(EXTRA_OUT, "w", encoding="utf-8").write(extra_head + extra)
+    print("written", EXTRA_OUT, len(extra), "chars")
