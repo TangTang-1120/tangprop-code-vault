@@ -67,15 +67,65 @@ a{color:inherit;text-decoration:none}
 .lib-search input{width:100%;padding:8px 10px 8px 30px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:12.5px;outline:none;transition:.15s}
 .lib-search input:focus{border-color:var(--accent)}
 .lib-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink-3)}
-.lib-group{margin-bottom:16px}
-.lib-group h4{font-size:11.5px;font-weight:700;color:var(--ink-2);padding:0 6px;margin-bottom:7px;display:flex;align-items:center;gap:6px}
-.lib-group h4::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--accent)}
-.lib-items{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.lib-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:62px;padding:9px 5px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:11.5px;color:var(--ink-2);cursor:grab;transition:.15s;user-select:none;text-align:center}
-.lib-item:hover{border-color:var(--accent);color:var(--accent-ink);transform:translateY(-2px);box-shadow:var(--shadow)}
-.lib-item:active{cursor:grabbing}
-.lib-item svg{width:19px;height:19px;flex:none}
-.lib-item:active{cursor:grabbing}
+/* ---- 折叠分组 ---- */
+.lib-group{margin-bottom:6px}
+.lib-head{
+  display:flex;align-items:center;gap:7px;padding:8px 8px;border-radius:10px;
+  cursor:pointer;user-select:none;transition:.15s;
+}
+.lib-head:hover{background:var(--bg-soft)}
+.lib-head .gname{font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.2px}
+.lib-head .gcount{
+  font-size:10px;font-weight:700;color:var(--ink-3);
+  background:var(--bg-soft);border-radius:999px;padding:1.5px 6px;line-height:1;
+}
+.lib-head:hover .gcount{background:var(--card)}
+.lib-head .chev{margin-left:auto;width:13px;height:13px;color:var(--ink-3);flex:none;transition:transform .22s cubic-bezier(.3,.8,.3,1)}
+.lib-group.closed .chev{transform:rotate(-90deg)}
+.lib-group.closed .lib-items{display:none}
+.lib-group.closed .lib-head .gname{color:var(--ink-3)}
+
+/* ---- 卡片式组件（名称 + 大概的样子） ---- */
+.lib-items{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:1px 1px 8px}
+.lib-card{
+  display:flex;flex-direction:column;background:var(--card);
+  border:1px solid var(--line);border-radius:11px;overflow:hidden;
+  cursor:grab;transition:.15s;user-select:none;
+}
+.lib-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.lib-card:active{cursor:grabbing}
+.lib-thumb{
+  position:relative;height:64px;overflow:hidden;
+  background-color:#fcfcfd;
+  background-image:radial-gradient(circle at 1px 1px, rgba(23,24,28,.11) 1px, transparent 0);
+  background-size:9px 9px;
+  border-bottom:1px solid var(--line);
+}
+.lib-card.is-ui .lib-thumb{background-color:#fff;background-image:none}
+body.dark .lib-thumb{background-color:#1b1e25;background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.10) 1px, transparent 0)}
+body.dark .lib-card.is-ui .lib-thumb{background-color:#fff;background-image:none}
+.lib-thumb .mini{
+  position:absolute;left:50%;top:50%;width:150px;
+  transform:translate(-50%,-50%) scale(.7);transform-origin:center center;
+  pointer-events:none;
+}
+.lib-thumb .mini-ui{
+  width:420px;transform:translate(-50%,-50%) scale(.22);
+  display:flex;align-items:center;justify-content:center;
+}
+.lib-thumb .mini-ui .ui-cmp-preview{
+  width:100%;padding:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.lib-thumb .mini-ui .ui-cmp-preview>*{max-width:100%}
+.lib-thumb .mini .f-divider{background:#cfd6e0}
+.lib-thumb .mini .f-input{font-size:12px;padding:7px 9px;border-radius:7px}
+.lib-thumb .mini .f-img,.lib-thumb .mini .f-signature{font-size:11px}
+.lib-name{
+  font-size:10.5px;font-weight:600;color:var(--ink-2);padding:6px 7px 7px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;
+}
+.lib-card:hover .lib-name{color:var(--accent-ink)}
 .lib-hint{font-size:10.5px;color:var(--ink-3);line-height:1.6;padding:8px 6px;margin-top:6px;border-top:1px dashed var(--line)}
 
 /* 中：画布 */
@@ -417,31 +467,111 @@ let history=[],future=[];
 const LS='tangprop_modules_v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-/* ============ 组件库渲染 ============ */
+/* ============ 组件库：折叠分组 + 卡片式样式预览 ============ */
+const LIB_OPEN_KEY='tangprop_modules_groups_v1';
+let openGroups=(()=>{
+  try{ const v=JSON.parse(localStorage.getItem(LIB_OPEN_KEY)); if(Array.isArray(v)) return new Set(v); }catch(e){}
+  return new Set(['基础字段']);
+})();
+function saveOpenGroups(){ try{ localStorage.setItem(LIB_OPEN_KEY, JSON.stringify([...openGroups])); }catch(e){} }
+
+/* 每个组件的「大概样子」：复用画布里的样式类，缩到卡片里当缩略 */
+function miniHTML(it){
+  const p=it.p||{}, L=esc(p.label||it.n);
+  const ph=t=>`<div class="f-input" style="color:var(--ink-3)">${t}</div>`;
+  switch(it.t){
+    case 'text':    return ph('请输入内容');
+    case 'number':  return ph('0');
+    case 'textarea':return `<div class="f-input" style="height:46px;color:var(--ink-3)">多行内容…</div>`;
+    case 'select':  return `<div class="f-input" style="display:flex;justify-content:space-between;color:var(--ink-3)">请选择<span>▾</span></div>`;
+    case 'date':    return `<div class="f-input" style="color:var(--ink-3)">2026-12-09</div>`;
+    case 'radio': case 'checkbox':{
+      const round = it.t==='radio';
+      return `<div style="display:flex;gap:11px;font-size:12.5px;color:var(--ink-2)">${
+        opts(p.options).slice(0,2).map((o,i)=>`<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap">
+          <i style="width:12px;height:12px;border-radius:${round?'50%':'3px'};display:inline-block;
+             border:1.5px solid ${i===0?'var(--accent)':'#cfd5df'};
+             background:${i===0? (round?'radial-gradient(circle,#fff 0 2.2px,var(--accent) 2.6px)':'var(--accent)'):'#fff'}"></i>${esc(o)}</span>`).join('')}</div>`;
+    }
+    case 'switch':  return `<div style="display:flex;align-items:center;gap:9px"><span class="f-switch"></span><span style="font-size:11.5px;color:var(--ink-3)">已开启</span></div>`;
+    case 'rate':    return `<div class="f-rate">★★★★<span style="color:#e3e7ee">★</span></div>`;
+    case 'upload':  return `<div class="f-img" style="height:46px">＋ 上传文件</div>`;
+    case 'signature':return `<div class="f-signature" style="height:44px">在此签名</div>`;
+    case 'title':   return `<div class="f-title" style="font-size:16px">${esc(p.text||'表单标题')}</div>`;
+    case 'paragraph':return `<div class="f-text" style="font-size:12px;line-height:1.5">${esc(p.text||'说明文字')}</div>`;
+    case 'divider': return `<div style="padding:14px 0"><div class="f-divider"></div></div>`;
+    case 'alert':   return `<div class="f-alert" style="font-size:12.5px">${esc(p.text||'提示信息')}</div>`;
+    case 'card':    return `<div class="f-card" style="padding:12px"><b style="font-size:13px">${esc(p.title||'卡片标题')}</b><div class="f-text" style="font-size:11.5px;margin-top:4px">${esc(p.text||'卡片内容')}</div></div>`;
+    case 'grid':    return `<div class="f-grid" style="gap:6px">${[1,2].map(()=>`<div style="height:34px;border:1px dashed #d8dde6;border-radius:7px"></div>`).join('')}</div>`;
+    case 'table':   return `<table class="f-table" style="font-size:12px"><thead><tr>${opts(p.cols).slice(0,2).map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody><tr>${opts(p.cols).slice(0,2).map(()=>'<td>—</td>').join('')}</tr></tbody></table>`;
+    case 'stat':    return `<div class="f-stat" style="padding:12px"><div class="n" style="font-size:22px">${esc(p.value||'1,280')}</div><div class="l">${esc(p.label||'指标')}</div></div>`;
+    case 'image':   return `<div class="f-img" style="height:52px;font-size:12px">🖼 ${esc(p.caption||'图片')}</div>`;
+    case 'button':  return `<div class="f-btn primary" style="display:inline-block">${esc(p.text||'提交')}</div>`;
+  }
+  return `<div class="f-text">${esc(it.n)}</div>`;
+}
+
+function libCard(type, name, mini, isUi){
+  return `<div class="lib-card ${isUi?'is-ui':''}" draggable="true" data-type="${esc(type)}" title="${esc(name)}">
+    <div class="lib-thumb"><div class="mini ${isUi?'mini-ui':''}">${mini}</div></div>
+    <div class="lib-name">${esc(name)}</div>
+  </div>`;
+}
+
+function groupBlock(name, cards, count){
+  const open = openGroups.has(name);
+  return `<div class="lib-group ${open?'':'closed'}" data-g="${esc(name)}">
+    <div class="lib-head">
+      <span class="gname">${esc(name)}</span>
+      <span class="gcount">${count}</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="lib-items">${cards}</div>
+  </div>`;
+}
+
 function renderLib(filter=''){
   const box=document.getElementById('libGroups');
+  const kw=filter.trim().toLowerCase();
   let html='';
+
+  // 1) 基础组件（可拖拽的原子组件）
   LIB.forEach(g=>{
-    const items=g.items.filter(it=>it.n.toLowerCase().includes(filter.toLowerCase()));
+    const items=g.items.filter(it=>!kw || (it.n+' '+it.t).toLowerCase().includes(kw));
     if(!items.length) return;
-    html+=`<div class="lib-group"><h4>${g.group}</h4><div class="lib-items">`;
-    items.forEach(it=>{
-      html+=`<button class="lib-item" draggable="true" data-type="${it.t}" title="${it.n}">${sIcon(it.i)}<span>${it.n}</span></button>`;
-    });
-    html+='</div></div>';
+    html+=groupBlock(g.group, items.map(it=>libCard(it.t, it.n, miniHTML(it), false)).join(''), items.length);
   });
-  // UI 控件库（69 个 Ant Design 风格控件，来自 components.html）
-  const uilist=window.UI_COMPONENTS||[];
-  const matched=uilist.filter(c=>(c.name+' '+(c.en||'')+' '+(c.cat||'')+' '+(c.tags||[]).join(' ')).toLowerCase().includes(filter.toLowerCase()));
-  if(matched.length){
-    html+=`<div class="lib-group"><h4>UI 控件库 · ${matched.length}</h4><div class="lib-items">`;
-    matched.forEach(c=>{
-      html+=`<button class="lib-item ui-lib" draggable="true" data-type="ui|${c.id}" title="${esc(c.name)} · ${esc(c.desc||'')}">${sIcon('grid')}<span>${esc(c.name)}</span></button>`;
-    });
-    html+='</div></div>';
-  }
+
+  // 2) UI 控件库：按分类拆成可折叠的组
+  const uiCats=[];
+  (window.UI_COMPONENTS||[]).forEach(c=>{ if(!uiCats.includes(c.cat)) uiCats.push(c.cat); });
+  uiCats.forEach(cat=>{
+    const items=(window.UI_COMPONENTS||[]).filter(c=>c.cat===cat &&
+      (!kw || (c.name+' '+(c.en||'')+' '+(c.cat||'')+' '+(c.tags||[]).join(' ')).toLowerCase().includes(kw)));
+    if(!items.length) return;
+    const label = 'UI · '+cat;
+    html+=groupBlock(label, items.map(c=>libCard('ui|'+c.id, c.name, `<div class="ui-cmp-preview">${c.preview}</div>`, true)).join(''), items.length);
+  });
+
   box.innerHTML=html||'<div style="font-size:12px;color:var(--ink-3);padding:10px">没有匹配的组件</div>';
-  box.querySelectorAll('.lib-item').forEach(el=>{
+
+  // 折叠交互
+  box.querySelectorAll('.lib-group').forEach(gEl=>{
+    const head=gEl.querySelector('.lib-head');
+    head.addEventListener('click',()=>{
+      const name=gEl.dataset.g;
+      if(openGroups.has(name)){ openGroups.delete(name); gEl.classList.add('closed'); }
+      else { openGroups.add(name); gEl.classList.remove('closed'); }
+      saveOpenGroups();
+    });
+  });
+
+  // 搜索时自动展开有结果的组
+  if(kw){
+    box.querySelectorAll('.lib-group').forEach(gEl=>gEl.classList.remove('closed'));
+  }
+
+  box.querySelectorAll('.lib-card').forEach(el=>{
     el.addEventListener('dragstart',e=>{
       e.dataTransfer.setData('text/plain',el.dataset.type);
       e.dataTransfer.effectAllowed='copy';
