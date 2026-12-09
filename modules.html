@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TangProp · 组件模块</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta name="theme-color" content="#52B6FB">
+<style>
+:root{
+  --bg:#f7f8fa; --bg-soft:#eef0f4; --card:#ffffff;
+  --ink:#17181c; --ink-2:#5b6270; --ink-3:#9aa1ad; --line:#e5e8ee;
+  --accent:#52B6FB; --accent-soft:#e6f4fe; --accent-ink:#0e79c4; --accent-hover:#2fa4f0;
+  --danger:#d64545; --danger-soft:#fdeaea; --ok:#1a9e6c;
+  --radius:16px; --shadow:0 1px 2px rgba(23,24,28,.04),0 8px 24px rgba(23,24,28,.06);
+  --shadow-lg:0 4px 12px rgba(23,24,28,.08),0 24px 60px rgba(23,24,28,.14);
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --topbar-bg:rgba(247,248,250,.82); --toast-bg:#22242b;
+  --canvas:#eceef2; --dot:rgba(23,24,28,.10); --sel:#52B6FB;
+}
+body.dark{
+  --bg:#14161a; --bg-soft:#1d2026; --card:#1c1f25;
+  --ink:#e8eaed; --ink-2:#a8afbc; --ink-3:#737b8a; --line:#2c3038;
+  --accent:#52B6FB; --accent-soft:#1a3346; --accent-ink:#7cc9ff; --accent-hover:#2fa4f0;
+  --danger:#f06a6a; --danger-soft:#3a2226; --ok:#3ecf8e;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  --shadow-lg:0 4px 12px rgba(0,0,0,.4),0 24px 60px rgba(0,0,0,.5);
+  --topbar-bg:rgba(20,22,26,.85); --toast-bg:#2a2e37;
+  --canvas:#101216; --dot:rgba(255,255,255,.09); --sel:#52B6FB;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent-soft);color:var(--accent-ink)}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 22px;background:var(--topbar-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-logo{height:27px;width:auto;display:block}
+.brand-divider{width:1px;height:20px;background:var(--line)}
+.brand-sub{font-size:13px;color:var(--ink-2);font-weight:600}
+.brand-badge{font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(120deg,#52b6fb,#2f9bee);padding:3px 9px;border-radius:999px;letter-spacing:.3px}
+.topbar-actions{display:flex;gap:7px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:9px;font-size:12.5px;font-weight:600;transition:all .18s ease;white-space:nowrap}
+.btn svg{width:15px;height:15px;flex:none}
+.btn-ghost{color:var(--ink-2)}
+.btn-ghost:hover{background:var(--bg-soft);color:var(--ink)}
+.btn-outline{border:1px solid var(--line);color:var(--ink-2);background:var(--card)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(82,182,251,.4)}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.btn.active{background:var(--accent);color:#fff}
+
+/* 三栏工作区 */
+.workspace{display:grid;grid-template-columns:250px minmax(0,1fr) 292px;height:calc(100vh - 51px)}
+.panel{overflow-y:auto;min-height:0}
+.panel::-webkit-scrollbar{width:7px}
+.panel::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+/* 左：组件库 */
+.lib{border-right:1px solid var(--line);background:var(--bg);padding:16px 13px 40px}
+.lib-title{font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:var(--ink-3);text-transform:uppercase;padding:0 6px;margin:4px 0 10px}
+.lib-search{position:relative;margin-bottom:14px}
+.lib-search input{width:100%;padding:8px 10px 8px 30px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:12.5px;outline:none;transition:.15s}
+.lib-search input:focus{border-color:var(--accent)}
+.lib-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink-3)}
+.lib-group{margin-bottom:16px}
+.lib-group h4{font-size:11.5px;font-weight:700;color:var(--ink-2);padding:0 6px;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.lib-group h4::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--accent)}
+.lib-items{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.lib-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:62px;padding:9px 5px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:11.5px;color:var(--ink-2);cursor:grab;transition:.15s;user-select:none;text-align:center}
+.lib-item:hover{border-color:var(--accent);color:var(--accent-ink);transform:translateY(-2px);box-shadow:var(--shadow)}
+.lib-item:active{cursor:grabbing}
+.lib-item svg{width:19px;height:19px;flex:none}
+.lib-item:active{cursor:grabbing}
+.lib-hint{font-size:10.5px;color:var(--ink-3);line-height:1.6;padding:8px 6px;margin-top:6px;border-top:1px dashed var(--line)}
+
+/* 中：画布 */
+.stage{display:flex;flex-direction:column;background:var(--canvas);min-width:0}
+.stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.stage-bar .t{font-size:12.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+.stage-bar .t .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.stage-bar .tools{display:flex;gap:6px;align-items:center}
+.icon-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--ink-2);transition:.15s}
+.icon-btn:hover{background:var(--bg-soft);color:var(--ink)}
+.icon-btn svg{width:16px;height:16px}
+.stage-scroll{flex:1;overflow-y:auto;padding:30px 24px 80px}
+.stage-scroll::-webkit-scrollbar{width:7px}
+.stage-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.artboard{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);min-height:calc(100vh - 170px);overflow:hidden}
+.artboard-head{padding:24px 26px 18px;border-bottom:1px solid var(--line)}
+.artboard-head h2{font-size:19px;font-weight:800}
+.artboard-head p{font-size:12px;color:var(--ink-3);margin-top:5px}
+.canvas-list{padding:16px;min-height:400px}
+.canvas-list.dragover{background:var(--accent-soft);outline:2px dashed var(--accent);outline-offset:-8px;border-radius:10px}
+.cmp{position:relative;margin-bottom:11px;padding:13px 14px;border:1.5px solid transparent;border-radius:11px;background:var(--card);transition:.15s;cursor:pointer}
+.cmp:hover{border-color:var(--line)}
+.cmp.selected{border-color:var(--sel);background:var(--accent-soft);box-shadow:0 0 0 3px rgba(82,182,251,.12)}
+.cmp .cmp-bar{position:absolute;top:-1px;right:8px;display:none;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:0 0 8px 8px;padding:3px 5px;z-index:2}
+.cmp:hover .cmp-bar,.cmp.selected .cmp-bar{display:flex}
+.cmp .cmp-bar button{width:24px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:5px;color:var(--ink-3);font-size:13px}
+.cmp .cmp-bar button:hover{background:var(--bg-soft);color:var(--ink)}
+.cmp .cmp-bar button.del:hover{color:var(--danger);background:var(--danger-soft)}
+.cmp .cmp-tag{position:absolute;left:-1px;top:-9px;font-size:9.5px;font-weight:700;color:#fff;background:var(--sel);padding:1px 7px;border-radius:5px;opacity:0;transition:.15s}
+.cmp.selected .cmp-tag{opacity:1}
+.empty{padding:60px 20px;text-align:center;color:var(--ink-3)}
+.empty svg{width:44px;height:44px;margin:0 auto 12px;opacity:.5}
+.empty h3{font-size:14px;color:var(--ink-2);margin-bottom:6px}
+.empty p{font-size:12px;line-height:1.7}
+
+/* 组件渲染样式 */
+.f-label{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.f-req{color:var(--danger);margin-left:2px}
+.f-input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;color:var(--ink);outline:none}
+.f-input:focus{border-color:var(--accent)}
+.f-row{display:flex;gap:10px}
+.f-row>*{flex:1}
+.f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.f-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.f-card h4{font-size:13px;font-weight:700;margin-bottom:8px}
+.f-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600}
+.f-btn.primary{background:var(--accent);color:#fff}
+.f-btn.ghost{border:1px solid var(--line);color:var(--ink-2);background:var(--card)}
+.f-title{font-size:17px;font-weight:800;margin-bottom:5px}
+.f-text{font-size:13px;color:var(--ink-2);line-height:1.7}
+.f-divider{height:1px;background:var(--line);margin:6px 0}
+.f-alert{padding:11px 13px;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;line-height:1.6;border-left:3px solid var(--accent)}
+.f-opts{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink-2)}
+.f-opts label{display:inline-flex;align-items:center;gap:5px}
+.f-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.f-table th,.f-table td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+.f-table th{background:var(--bg-soft);font-weight:700;color:var(--ink-2)}
+.f-img{height:120px;border-radius:9px;background:linear-gradient(135deg,var(--accent-soft),var(--bg-soft));display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px;border:1px dashed var(--line)}
+.f-stat{text-align:center;padding:8px}
+.f-stat .n{font-size:26px;font-weight:800;color:var(--accent);font-family:var(--mono)}
+.f-stat .l{font-size:11.5px;color:var(--ink-3);margin-top:4px}
+.f-rate{display:flex;gap:3px;font-size:20px;color:#f5a623}
+.f-switch{width:38px;height:21px;border-radius:12px;background:var(--accent);position:relative;display:inline-block}
+.f-switch::after{content:"";position:absolute;right:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#fff}
+.f-signature{height:60px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:12px;font-style:italic}
+
+/* 右：属性面板 */
+.props{border-left:1px solid var(--line);background:var(--bg);padding:16px}
+.props-head{font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.props-head svg{width:16px;height:16px;color:var(--accent)}
+.empty-props{padding:40px 12px;text-align:center;color:var(--ink-3);font-size:12px;line-height:1.7}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.field input[type=text],.field textarea,.field select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:12.5px;outline:none;transition:.15s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:60px;line-height:1.5}
+.field .switch-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.field .switch-row input{accent-color:var(--accent);width:15px;height:15px}
+.field .hint{font-size:10.5px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+.props-actions{display:flex;gap:7px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.props-actions button{flex:1}
+
+/* Toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:#fff;padding:10px 18px;border-radius:10px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 代码弹窗 */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:150;padding:24px;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.modal{width:min(860px,100%);max-height:86vh;background:var(--card);border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:15px;font-weight:800}
+.modal-head .x{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:18px}
+.modal-head .x:hover{background:var(--bg-soft);color:var(--ink)}
+.modal-body{padding:18px 20px;overflow:auto}
+.modal-body p{font-size:12px;color:var(--ink-2);margin-bottom:10px}
+.code-block{background:var(--canvas);border:1px solid var(--line);border-radius:10px;padding:14px;font-family:var(--mono);font-size:11.5px;line-height:1.65;color:var(--ink);white-space:pre;overflow:auto;max-height:52vh}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+
+@media(max-width:1100px){
+  .workspace{grid-template-columns:210px minmax(0,1fr)}
+  .props{position:fixed;right:0;top:51px;bottom:0;width:290px;z-index:80;transform:translateX(100%);transition:.25s;box-shadow:var(--shadow-lg)}
+  .props.open{transform:translateX(0)}
+}
+@media(max-width:720px){
+  .workspace{grid-template-columns:1fr}
+  .lib{display:none}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html" title="返回 TangProp 代码模板库">
+    <img class="brand-logo" src="assets/tangprop-logo.png" alt="TangProp">
+    <span class="brand-divider"></span>
+    <span class="brand-sub">组件模块</span>
+    <span class="brand-badge">拖拽搭建</span>
+  </a>
+  <div class="topbar-actions">
+    <a class="btn btn-ghost" href="index.html" title="返回模板库">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="hide-sm">模板库</span>
+    </a>
+    <a class="btn btn-ghost" href="components.html" title="Ant Design 风格 UI 控件库">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="hide-sm">UI 控件库</span>
+    </a>
+    <button class="btn btn-ghost" id="btnTheme" title="切换浅色 / 深色模式">
+      <svg id="themeIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="themeLabel" class="hide-sm">深色</span>
+    </button>
+    <button class="btn btn-outline" id="btnClear" title="清空画布">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14"/></svg>
+      <span class="hide-sm">清空</span>
+    </button>
+    <button class="btn btn-primary" id="btnExport">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="19"/></svg>
+      导出代码
+    </button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- 左：组件库 -->
+  <aside class="panel lib">
+    <div class="lib-title">组件库 · 拖到画布</div>
+    <div class="lib-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="libSearch" placeholder="搜索组件…">
+    </div>
+    <div id="libGroups"></div>
+    <div class="lib-hint">提示：拖拽组件到中间画布；也可单击快速添加。选中组件后在右侧编辑属性。</div>
+  </aside>
+
+  <!-- 中：画布 -->
+  <main class="stage">
+    <div class="stage-bar">
+      <div class="t"><span class="dot"></span><span id="pageTitle">未命名表单</span> · <span id="cmpCount">0</span> 个组件</div>
+      <div class="tools">
+        <button class="icon-btn" id="btnUndo" title="撤销"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button class="icon-btn" id="btnRedo" title="重做"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+      </div>
+    </div>
+    <div class="stage-scroll" id="stageScroll">
+      <div class="artboard">
+        <div class="artboard-head">
+          <h2 id="formTitle">未命名表单</h2>
+          <p id="formDesc">从左侧拖入组件，开始搭建你的页面</p>
+        </div>
+        <div class="canvas-list" id="canvasList">
+          <div class="empty" id="emptyState">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+            <h3>画布是空的</h3>
+            <p>从左侧组件库拖入字段、布局或展示组件<br>像搭积木一样拼出你要的页面</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 右：属性面板 -->
+  <aside class="panel props" id="propsPanel">
+    <div class="props-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      组件属性
+    </div>
+    <div id="propsBody">
+      <div class="empty-props">选中画布上的组件<br>在这里编辑它的属性</div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="codeOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>导出 · 可运行 HTML</h3><button class="x" id="btnCloseCode">×</button></div>
+    <div class="modal-body">
+      <p>下面是零依赖的单文件 HTML，复制即可直接运行。字段已套用当前主题的基础样式。</p>
+      <pre class="code-block" id="codeOut"></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" id="btnCopyCode">复制代码</button>
+      <button class="btn btn-primary" id="btnDownload">下载 .html</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 组件定义 ============ */
+const ICONS={
+  text:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  input:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h5"/>',
+  textarea:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h7"/>',
+  number:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h4M15 9v6M13 11h4"/>',
+  select:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M15 10l2 2 2-2"/>',
+  radio:'<circle cx="6" cy="12" r="2.5"/><path d="M12 12h8"/>',
+  checkbox:'<rect x="3.5" y="9.5" width="5" height="5" rx="1"/><path d="M12 12h8"/>',
+  switch:'<rect x="3" y="8" width="12" height="8" rx="4"/><circle cx="16" cy="12" r="2.5"/>',
+  date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  rate:'<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.4l6-.8z"/>',
+  upload:'<path d="M12 16V4m0 0L8 8m4-4l4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  signature:'<path d="M3 17c4-8 6 2 9-4s4 4 9-3"/>',
+  button:'<rect x="3" y="7" width="18" height="10" rx="3"/><path d="M8 12h8"/>',
+  title:'<path d="M5 6h14M5 11h14M5 16h9"/>',
+  paragraph:'<path d="M4 6h16M4 11h16M4 16h12M4 20h8"/>',
+  divider:'<path d="M3 12h18"/>',
+  alert:'<path d="M12 3L2 20h20z"/><path d="M12 9v5M12 17h.01"/>',
+  card:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  stat:'<path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-5 5"/>'
+};
+const sIcon=(k)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.text}</svg>`;
+
+// type, name, group, 默认属性
+const LIB=[
+  {group:'基础字段',items:[
+    {t:'text',n:'单行文本',i:'input',p:{label:'单行文本',placeholder:'请输入',required:false}},
+    {t:'textarea',n:'多行文本',i:'textarea',p:{label:'多行文本',placeholder:'请输入内容',required:false}},
+    {t:'number',n:'数字输入',i:'number',p:{label:'数字',placeholder:'请输入数字',required:false}},
+    {t:'select',n:'下拉选择',i:'select',p:{label:'下拉选择',options:'选项一, 选项二, 选项三',required:false}},
+    {t:'radio',n:'单选框',i:'radio',p:{label:'单选',options:'选项 A, 选项 B',required:false}},
+    {t:'checkbox',n:'多选框',i:'checkbox',p:{label:'多选',options:'选项 A, 选项 B, 选项 C',required:false}},
+    {t:'switch',n:'开关',i:'switch',p:{label:'开关',def:false}},
+    {t:'date',n:'日期时间',i:'date',p:{label:'日期',required:false}},
+    {t:'rate',n:'评分',i:'rate',p:{label:'评分',max:5}},
+    {t:'upload',n:'附件上传',i:'upload',p:{label:'附件',hint:'点击或拖拽文件到此处上传'}},
+    {t:'signature',n:'签名',i:'signature',p:{label:'签名'}},
+  ]},
+  {group:'布局与展示',items:[
+    {t:'title',n:'标题',i:'title',p:{text:'表单标题',level:2}},
+    {t:'paragraph',n:'说明文字',i:'paragraph',p:{text:'在这里填写说明文字，支持多行内容。'}},
+    {t:'divider',n:'分割线',i:'divider',p:{}},
+    {t:'alert',n:'提示框',i:'alert',p:{text:'这是一条提示信息。'}},
+    {t:'card',n:'卡片',i:'card',p:{title:'卡片标题',text:'卡片内容区域'}},
+    {t:'grid',n:'栅格布局',i:'grid',p:{cols:2}},
+    {t:'table',n:'数据表格',i:'table',p:{cols:'姓名, 状态, 操作',rows:3}},
+    {t:'stat',n:'指标卡',i:'stat',p:{value:'1,280',label:'今日访问'}},
+    {t:'image',n:'图片',i:'image',p:{caption:'图片说明'}},
+    {t:'button',n:'按钮',i:'button',p:{text:'提交',variant:'primary'}},
+  ]}
+];
+
+/* ============ 状态 ============ */
+let comps=[];          // [{id,type,props}]
+let selected=null;     // component id
+let history=[],future=[];
+const LS='tangprop_modules_v1';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ============ 组件库渲染 ============ */
+function renderLib(filter=''){
+  const box=document.getElementById('libGroups');
+  let html='';
+  LIB.forEach(g=>{
+    const items=g.items.filter(it=>it.n.toLowerCase().includes(filter.toLowerCase()));
+    if(!items.length) return;
+    html+=`<div class="lib-group"><h4>${g.group}</h4><div class="lib-items">`;
+    items.forEach(it=>{
+      html+=`<button class="lib-item" draggable="true" data-type="${it.t}" title="${it.n}">${sIcon(it.i)}<span>${it.n}</span></button>`;
+    });
+    html+='</div></div>';
+  });
+  box.innerHTML=html||'<div style="font-size:12px;color:var(--ink-3);padding:10px">没有匹配的组件</div>';
+  box.querySelectorAll('.lib-item').forEach(el=>{
+    el.addEventListener('dragstart',e=>{
+      e.dataTransfer.setData('text/plain',el.dataset.type);
+      e.dataTransfer.effectAllowed='copy';
+    });
+    el.addEventListener('click',()=>{snapshot();addComp(el.dataset.type);});
+  });
+}
+
+/* ============ 组件渲染 ============ */
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function opts(str){return String(str||'').split(/[,，]/).map(s=>s.trim()).filter(Boolean);}
+
+function renderComp(c){
+  const p=c.props, req=p.required?'<span class="f-req">*</span>':'';
+  let inner='';
+  switch(c.type){
+    case 'text': case 'number':
+      inner=`<label class="f-label">${esc(p.label)}${req}</label><input class="f-input" type="${c.type==='number'?'number':'text'}" placeholder="${esc(p.placeholder||'')}">`;break;
+    case 'textarea':
+      inner=`<label class="f-label">${esc(p.label)}${req}</label><textarea class="f-input" placeholder="${esc(p.placeholder||'')}" rows="3"></textarea>`;break;
+    case 'select':
+      inner=`<label class="f-label">${esc(p.label)}${req}</label><select class="f-input"><option>请选择</option>${opts(p.options).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;break;
+    case 'radio': case 'checkbox':
+      inner=`<label class="f-label">${esc(p.label)}${req}</label><div class="f-opts">${opts(p.options).map((o,i)=>`<label><input type="${c.type}" name="f_${c.id}" ${i===0?'checked':''}> ${esc(o)}</label>`).join('')}</div>`;break;
+    case 'switch':
+      inner=`<div class="switch-row" style="display:flex;align-items:center;gap:9px"><span class="f-label" style="margin:0">${esc(p.label)}</span><span class="f-switch"></span></div>`;break;
+    case 'date':
+      inner=`<label class="f-label">${esc(p.label)}${req}</label><input class="f-input" type="date">`;break;
+    case 'rate':
+      inner=`<label class="f-label">${esc(p.label)}</label><div class="f-rate">${'★'.repeat(Math.min(5,+p.max||5))}</div>`;break;
+    case 'upload':
+      inner=`<label class="f-label">${esc(p.label)}</label><div class="f-img">${sIcon('upload')}<span style="margin-left:7px">${esc(p.hint||'点击上传')}</span></div>`;break;
+    case 'signature':
+      inner=`<label class="f-label">${esc(p.label)}</label><div class="f-signature">在此签名</div>`;break;
+    case 'title':
+      inner=`<div class="f-title" style="font-size:${p.level==1?'22':p.level==3?'15':'17'}px">${esc(p.text)}</div>`;break;
+    case 'paragraph':
+      inner=`<div class="f-text">${esc(p.text)}</div>`;break;
+    case 'divider':
+      inner=`<div class="f-divider"></div>`;break;
+    case 'alert':
+      inner=`<div class="f-alert">${esc(p.text)}</div>`;break;
+    case 'card':
+      inner=`<div class="f-card"><h4>${esc(p.title)}</h4><div class="f-text">${esc(p.text)}</div></div>`;break;
+    case 'grid':
+      inner=`<div class="f-grid">${Array.from({length:(+p.cols||2)*2},(_,i)=>`<div class="f-card" style="text-align:center;padding:18px 8px;color:var(--ink-3);font-size:12px">栅格 ${i+1}</div>`).join('')}</div>`;break;
+    case 'table':{
+      const cs=opts(p.cols);
+      inner=`<table class="f-table"><thead><tr>${cs.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${Array.from({length:+p.rows||3},()=>`<tr>${cs.map(()=>'<td>—</td>').join('')}</tr>`).join('')}</tbody></table>`;break;
+    }
+    case 'stat':
+      inner=`<div class="f-stat"><div class="n">${esc(p.value)}</div><div class="l">${esc(p.label)}</div></div>`;break;
+    case 'image':
+      inner=`<div class="f-img">${sIcon('image')}<span style="margin-left:7px">${esc(p.caption||'图片')}</span></div>`;break;
+    case 'button':
+      inner=`<button class="f-btn ${p.variant==='ghost'?'ghost':'primary'}">${esc(p.text)}</button>`;break;
+  }
+  const label=(LIB.flatMap(g=>g.items).find(x=>x.t===c.type)||{}).n||c.type;
+  return `<div class="cmp ${selected===c.id?'selected':''}" data-id="${c.id}">
+    <span class="cmp-tag">${esc(label)}</span>
+    <div class="cmp-bar">
+      <button data-act="up" title="上移">↑</button>
+      <button data-act="down" title="下移">↓</button>
+      <button data-act="copy" title="复制">⧉</button>
+      <button data-act="del" class="del" title="删除">×</button>
+    </div>
+    ${inner}
+  </div>`;
+}
+
+function renderCanvas(){
+  const list=document.getElementById('canvasList');
+  if(!comps.length){
+    list.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg><h3>画布是空的</h3><p>从左侧组件库拖入字段、布局或展示组件<br>像搭积木一样拼出你要的页面</p></div>`;
+  }else{
+    list.innerHTML=comps.map(renderComp).join('');
+  }
+  document.getElementById('cmpCount').textContent=comps.length;
+  list.querySelectorAll('.cmp').forEach(el=>{
+    el.addEventListener('click',e=>{
+      const act=e.target.dataset.act;
+      if(act){e.stopPropagation();handleAct(act,el.dataset.id);return;}
+      selected=el.dataset.id; renderCanvas(); renderProps();
+      if(window.innerWidth<=1100) document.getElementById('propsPanel').classList.add('open');
+    });
+  });
+}
+
+/* ============ 属性面板 ============ */
+function propField(key,label,val,type='text',hint=''){
+  if(type==='textarea') return `<div class="field"><label>${label}</label><textarea data-k="${key}">${esc(val)}</textarea>${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+  if(type==='checkbox') return `<div class="field"><label class="switch-row"><input type="checkbox" data-k="${key}" ${val?'checked':''}> ${label}</label></div>`;
+  return `<div class="field"><label>${label}</label><input type="text" data-k="${key}" value="${esc(val)}">${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+}
+function renderProps(){
+  const box=document.getElementById('propsBody');
+  const c=comps.find(x=>x.id===selected);
+  if(!c){box.innerHTML='<div class="empty-props">选中画布上的组件<br>在这里编辑它的属性</div>';return;}
+  const p=c.props;
+  let h='';
+  const has=(k)=>k in p;
+  if(has('label')) h+=propField('label','字段标题',p.label);
+  if(has('text')) h+=propField('text','文本内容',p.text,'textarea');
+  if(has('placeholder')) h+=propField('placeholder','占位提示',p.placeholder);
+  if(has('options')) h+=propField('options','选项（逗号分隔）',p.options,'text','用英文或中文逗号隔开');
+  if(has('required')) h+=propField('required','必填字段',p.required,'checkbox');
+  if(has('level')) h+=`<div class="field"><label>标题级别</label><select data-k="level"><option value="1" ${p.level==1?'selected':''}>一级</option><option value="2" ${p.level==2?'selected':''}>二级</option><option value="3" ${p.level==3?'selected':''}>三级</option></select></div>`;
+  if(has('variant')) h+=`<div class="field"><label>按钮样式</label><select data-k="variant"><option value="primary" ${p.variant==='primary'?'selected':''}>主要</option><option value="ghost" ${p.variant==='ghost'?'selected':''}>次要</option></select></div>`;
+  if(has('cols')) h+=propField('cols',c.type==='table'?'表头（逗号分隔）':'列数',p.cols);
+  if(has('rows')) h+=propField('rows','数据行数',p.rows);
+  if(has('value')) h+=propField('value','指标数值',p.value);
+  if(has('caption')) h+=propField('caption','图片说明',p.caption);
+  if(has('hint')) h+=propField('hint','提示文字',p.hint);
+  if(has('max')) h+=propField('max','最大星数',p.max);
+  if(has('title')) h+=propField('title','卡片标题',p.title);
+  h+=`<div class="props-actions">
+    <button class="btn btn-outline" data-pa="copy">复制</button>
+    <button class="btn btn-outline" data-pa="del" style="color:var(--danger)">删除</button>
+  </div>`;
+  box.innerHTML=h;
+  box.querySelectorAll('[data-k]').forEach(el=>{
+    const upd=()=>{
+      snapshot();
+      const k=el.dataset.k;
+      p[k]=el.type==='checkbox'?el.checked:(el.type==='number'?+el.value:el.value);
+      renderCanvas(); save();
+    };
+    el.addEventListener('input',upd); el.addEventListener('change',upd);
+  });
+  box.querySelectorAll('[data-pa]').forEach(b=>b.addEventListener('click',()=>handleAct(b.dataset.pa,selected)));
+}
+
+/* ============ 操作 ============ */
+function addComp(type,index){
+  const def=LIB.flatMap(g=>g.items).find(x=>x.t===type);
+  if(!def) return;
+  const c={id:uid(),type,props:JSON.parse(JSON.stringify(def.p))};
+  if(index==null) comps.push(c); else comps.splice(index,0,c);
+  selected=c.id; renderCanvas(); renderProps(); save();
+  toast(`已添加「${def.n}」`);
+}
+function handleAct(act,id){
+  const i=comps.findIndex(x=>x.id===id);
+  if(i<0) return;
+  snapshot();
+  if(act==='del'){comps.splice(i,1); if(selected===id) selected=null; toast('已删除');}
+  else if(act==='copy'){const c=JSON.parse(JSON.stringify(comps[i]));c.id=uid();comps.splice(i+1,0,c);selected=c.id;toast('已复制');}
+  else if(act==='up'&&i>0){[comps[i-1],comps[i]]=[comps[i],comps[i-1]];}
+  else if(act==='down'&&i<comps.length-1){[comps[i+1],comps[i]]=[comps[i],comps[i+1]];}
+  renderCanvas(); renderProps(); save();
+}
+function snapshot(){history.push(JSON.stringify(comps)); if(history.length>60)history.shift(); future=[];}
+function undo(){if(!history.length)return toast('没有可撤销的操作');future.push(JSON.stringify(comps));comps=JSON.parse(history.pop());selected=null;renderCanvas();renderProps();save();toast('已撤销');}
+function redo(){if(!future.length)return toast('没有可重做的操作');history.push(JSON.stringify(comps));comps=JSON.parse(future.pop());selected=null;renderCanvas();renderProps();save();toast('已重做');}
+function save(){try{localStorage.setItem(LS,JSON.stringify(comps));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(LS)||'[]');if(Array.isArray(d))comps=d;}catch(e){comps=[];}}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
+
+/* ============ 拖放 ============ */
+const list=document.getElementById('canvasList');
+list.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';list.classList.add('dragover');});
+list.addEventListener('dragleave',e=>{if(!list.contains(e.relatedTarget))list.classList.remove('dragover');});
+list.addEventListener('drop',e=>{
+  e.preventDefault();list.classList.remove('dragover');
+  const type=e.dataTransfer.getData('text/plain');
+  if(!type) return;
+  snapshot();
+  // 落到某个组件上 -> 插到它前面
+  let idx=null;
+  const target=e.target.closest('.cmp');
+  if(target){idx=comps.findIndex(x=>x.id===target.dataset.id);}
+  addComp(type,idx);
+});
+
+/* ============ 导出代码 ============ */
+function buildHTML(){
+  const body=comps.map(c=>{
+    const p=c.props, req=p.required?'<span style="color:#d64545">*</span>':'';
+    let s='';
+    switch(c.type){
+      case 'text':case 'number':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}${req}</label><input type="${c.type==='number'?'number':'text'}" placeholder="${esc(p.placeholder||'')}" style="width:100%;padding:9px 11px;border:1px solid #d9d9d9;border-radius:8px">`;break;
+      case 'textarea':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}${req}</label><textarea rows="3" placeholder="${esc(p.placeholder||'')}" style="width:100%;padding:9px 11px;border:1px solid #d9d9d9;border-radius:8px"></textarea>`;break;
+      case 'select':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}${req}</label><select style="width:100%;padding:9px 11px;border:1px solid #d9d9d9;border-radius:8px"><option>请选择</option>${opts(p.options).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;break;
+      case 'radio':case 'checkbox':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}${req}</label><div style="display:flex;gap:14px">${opts(p.options).map((o,i)=>`<label><input type="${c.type}" ${i===0?'checked':''}> ${esc(o)}</label>`).join('')}</div>`;break;
+      case 'switch':s=`<div style="display:flex;align-items:center;gap:9px"><b>${esc(p.label)}</b><input type="checkbox" ${p.def?'checked':''}></div>`;break;
+      case 'date':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}${req}</label><input type="date" style="width:100%;padding:9px 11px;border:1px solid #d9d9d9;border-radius:8px">`;break;
+      case 'rate':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}</label><div style="font-size:20px;color:#f5a623">${'★'.repeat(Math.min(5,+p.max||5))}</div>`;break;
+      case 'upload':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}</label><input type="file" style="width:100%"><p style="font-size:12px;color:#888">${esc(p.hint||'')}</p>`;break;
+      case 'signature':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}</label><div style="height:56px;border:1px dashed #ccc;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#999">在此签名</div>`;break;
+      case 'title':s=`<h${p.level||2} style="margin-bottom:6px">${esc(p.text)}</h${p.level||2}>`;break;
+      case 'paragraph':s=`<p style="color:#555;line-height:1.7">${esc(p.text)}</p>`;break;
+      case 'divider':s='<hr style="border:0;border-top:1px solid #e5e8ee;margin:8px 0">';break;
+      case 'alert':s=`<div style="padding:11px 13px;background:#e6f4fe;color:#0e79c4;border-left:3px solid #52b6fb;border-radius:8px">${esc(p.text)}</div>`;break;
+      case 'card':s=`<div style="border:1px solid #e5e8ee;border-radius:10px;padding:14px"><h4 style="margin-bottom:8px">${esc(p.title)}</h4><div style="color:#555">${esc(p.text)}</div></div>`;break;
+      case 'grid':s=`<div style="display:grid;grid-template-columns:repeat(${(+p.cols||2)},1fr);gap:10px">${Array.from({length:(+p.cols||2)*2},(_,i)=>`<div style="border:1px dashed #ccc;border-radius:8px;padding:18px;text-align:center;color:#999">栅格 ${i+1}</div>`).join('')}</div>`;break;
+      case 'table':{const cs=opts(p.cols);s=`<table style="width:100%;border-collapse:collapse"><thead><tr>${cs.map(x=>`<th style="border:1px solid #e5e8ee;padding:8px;background:#f7f8fa">${esc(x)}</th>`).join('')}</tr></thead><tbody>${Array.from({length:+p.rows||3},()=>`<tr>${cs.map(()=>'<td style="border:1px solid #e5e8ee;padding:8px">—</td>').join('')}</tr>`).join('')}</tbody></table>`;break;}
+      case 'stat':s=`<div style="text-align:center;padding:8px"><div style="font-size:26px;font-weight:800;color:#52b6fb">${esc(p.value)}</div><div style="font-size:12px;color:#888">${esc(p.label)}</div></div>`;break;
+      case 'image':s=`<div style="height:120px;background:#eef0f4;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#999">${esc(p.caption||'图片')}</div>`;break;
+      case 'button':s=`<button type="button" style="padding:9px 18px;border-radius:8px;${p.variant==='ghost'?'border:1px solid #d9d9d9;background:#fff':'background:#52b6fb;color:#fff;border:0'}">${esc(p.text)}</button>`;break;
+    }
+    return `<div style="margin-bottom:12px">${s}</div>`;
+  }).join('\n  ');
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(document.getElementById('formTitle').textContent)}</title>
+</head>
+<body style="max-width:720px;margin:40px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#17181c">
+<h1 style="margin-bottom:6px">${esc(document.getElementById('formTitle').textContent)}</h1>
+<p style="color:#888;margin-bottom:24px">${esc(document.getElementById('formDesc').textContent)}</p>
+  ${body}
+</body>
+</html>`;
+}
+
+/* ============ 事件绑定 ============ */
+document.getElementById('libSearch').addEventListener('input',e=>renderLib(e.target.value));
+document.getElementById('btnUndo').addEventListener('click',undo);
+document.getElementById('btnRedo').addEventListener('click',redo);
+document.getElementById('btnClear').addEventListener('click',()=>{
+  if(!comps.length)return toast('画布已经是空的');
+  if(confirm('确定清空画布上的所有组件？')){snapshot();comps=[];selected=null;renderCanvas();renderProps();save();toast('已清空');}
+});
+document.getElementById('btnExport').addEventListener('click',()=>{
+  if(!comps.length)return toast('先拖几个组件到画布吧');
+  document.getElementById('codeOut').textContent=buildHTML();
+  document.getElementById('codeOverlay').classList.add('show');
+});
+document.getElementById('btnCloseCode').addEventListener('click',()=>document.getElementById('codeOverlay').classList.remove('show'));
+document.getElementById('codeOverlay').addEventListener('click',e=>{if(e.target.id==='codeOverlay')e.currentTarget.classList.remove('show');});
+document.getElementById('btnCopyCode').addEventListener('click',async()=>{
+  const txt=document.getElementById('codeOut').textContent;
+  try{await navigator.clipboard.writeText(txt);toast('代码已复制');}catch(e){toast('复制失败，请手动选择');}
+});
+document.getElementById('btnDownload').addEventListener('click',()=>{
+  const txt=document.getElementById('codeOut').textContent;
+  const blob=new Blob([txt],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='我的表单.html';a.click();URL.revokeObjectURL(a.href);
+  toast('已下载');
+});
+// 页面标题可编辑
+document.getElementById('formTitle').addEventListener('click',()=>{
+  const v=prompt('表单标题',document.getElementById('formTitle').textContent);
+  if(v){document.getElementById('formTitle').textContent=v;document.getElementById('pageTitle').textContent=v;}
+});
+document.getElementById('formDesc').addEventListener('click',()=>{
+  const v=prompt('表单说明',document.getElementById('formDesc').textContent);
+  if(v!=null)document.getElementById('formDesc').textContent=v;
+});
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+  if(e.key==='Delete'&&selected&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){snapshot();comps=comps.filter(x=>x.id!==selected);selected=null;renderCanvas();renderProps();save();}
+});
+
+/* ============ 主题 ============ */
+const THEME_KEY="codevault_theme";
+function applyTheme(dark){
+  document.body.classList.toggle("dark",dark);
+  document.getElementById("themeLabel").textContent=dark?"浅色":"深色";
+  const ic=document.getElementById("themeIcon");
+  ic.innerHTML=dark?'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+}
+(function initTheme(){
+  let d=false;
+  try{const v=localStorage.getItem(THEME_KEY);d=v!=null?JSON.parse(v):window.matchMedia("(prefers-color-scheme: dark)").matches}catch(e){}
+  applyTheme(d);
+})();
+document.getElementById("btnTheme").addEventListener("click",()=>{
+  const dark=!document.body.classList.contains("dark");
+  applyTheme(dark);
+  try{localStorage.setItem(THEME_KEY,JSON.stringify(dark))}catch(e){}
+});
+
+/* ============ 启动 ============ */
+renderLib(); load(); renderCanvas();
+</script>
+</body>
+</html>
