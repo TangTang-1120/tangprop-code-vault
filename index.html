@@ -14,6 +14,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" id="hlTheme" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+<!-- UI 控件库样式（已作用域化到 .ui-stage，不会污染模板库本身的样式） -->
+<link rel="stylesheet" href="assets/ui-scope.css">
 <style>
 :root{
   --bg:#f7f8fa;
@@ -224,6 +226,10 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   display:inline-block;vertical-align:2px;margin-left:8px;
   font-size:11px;font-weight:600;color:var(--accent-ink);
   background:var(--accent-soft);padding:2.5px 9px;border-radius:999px;
+}
+.card-body h3 .cat-en{
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  color:var(--ink-3);margin-left:7px;letter-spacing:.2px;
 }
 .card-body p{
   margin-top:7px;font-size:13.5px;color:var(--ink-2);line-height:1.65;
@@ -442,6 +448,71 @@ footer{
   .brand-logo{height:26px}
   .brand{gap:0}
 }
+
+/* ---------- UI 控件模板卡：卡面直接跑真实控件 ---------- */
+.card-code.ui-thumb{
+  height:184px;background:#fff;
+}
+.card-code.ui-thumb::after{display:none}
+body.dark .card-code.ui-thumb{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ui-frame{
+  position:absolute;inset:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background-image:radial-gradient(circle at 1px 1px, rgba(23,24,28,.10) 1px, transparent 0);
+  background-size:13px 13px;
+  background-color:#fcfcfd;
+}
+.ui-mini{
+  flex:0 0 auto;width:640px;padding:30px;background:#fff;border-radius:18px;
+  transform:scale(.5);transform-origin:center center;
+  box-shadow:0 6px 22px rgba(23,24,28,.08);
+  pointer-events:none;
+}
+.ui-thumb .ui-skeleton{font-size:11.5px;color:var(--ink-3);letter-spacing:.4px}
+.card-code.ui-thumb:hover .ui-mini{transform:scale(.515)}
+.ui-mini{transition:transform .25s cubic-bezier(.2,.7,.3,1)}
+
+/* 控件卡上的分类角标 */
+.ui-cat-badge{
+  position:absolute;left:12px;top:10px;z-index:3;
+  font-size:10.5px;font-weight:700;letter-spacing:.3px;
+  color:var(--accent-ink);background:rgba(230,244,254,.92);
+  border:1px solid rgba(82,182,251,.35);
+  padding:3px 9px;border-radius:999px;backdrop-filter:blur(4px);
+}
+
+/* 详情弹窗里的控件实时预览 + 规范值 */
+.view-preview{
+  margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:auto;
+  background:#fff;max-height:340px;
+  background-image:radial-gradient(circle at 1px 1px, rgba(23,24,28,.08) 1px, transparent 0);
+  background-size:15px 15px;
+}
+.view-preview .ui-stage{padding:28px 30px;display:flex;align-items:center;justify-content:center;min-height:170px}
+.view-specs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.view-specs .sp{
+  font-size:11.5px;color:var(--ink-3);background:var(--bg-soft);
+  border-radius:9px;padding:6px 11px;line-height:1.4;
+}
+.view-specs .sp b{display:block;color:var(--ink);font-weight:650;font-size:12.5px;margin-top:2px}
+
+/* 代码类型切换（React / HTML+CSS） */
+.seg{display:inline-flex;background:var(--bg-soft);border-radius:9px;padding:2px;gap:2px;margin-right:8px}
+.seg button{
+  font-size:11.5px;font-weight:650;color:var(--ink-3);
+  padding:5px 11px;border-radius:7px;transition:all .15s;
+}
+.seg button.on{background:var(--card);color:var(--accent-ink);box-shadow:0 1px 3px rgba(23,24,28,.14)}
+
+/* 二级筛选（选中「UI 控件」时出现） */
+.filters.sub{margin-top:10px}
+.filters.sub .chip{font-size:12px;padding:5px 12px}
+.filters.sub .chip .n{font-size:11px}
+
+@media (max-width:640px){
+  .ui-mini{width:520px;transform:scale(.44)}
+  .card-code.ui-thumb:hover .ui-mini{transform:scale(.46)}
+}
 </style>
 </head>
 <body>
@@ -453,9 +524,9 @@ footer{
     <span class="brand-sub hide-sm">代码模板库</span>
   </a>
   <div class="topbar-actions">
-    <a class="btn btn-ghost" href="components.html" title="Ant Design 风格 UI 控件库（含尺寸标注与代码）">
+    <a class="btn btn-ghost" href="components.html" title="UI 控件的完整规范页：尺寸标注、间距、Sketch 画板建议">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      <span class="hide-sm">UI 控件库</span>
+      <span class="hide-sm">控件规范</span>
     </a>
     <a class="btn btn-ghost" href="modules.html" title="简道云式拖拽搭建：拖入组件、编辑属性、导出可运行 HTML">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><path d="M14 6h7M14 10h5M3 16h7M3 20h5M14 16v5m-2.5-2.5h5"/></svg>
@@ -501,6 +572,7 @@ footer{
 
 <!-- 分类筛选 -->
 <div class="filters" id="filters"></div>
+<div class="filters sub" id="subFilters" hidden></div>
 
 <!-- 模板网格 -->
 <main class="grid" id="grid"></main>
@@ -594,10 +666,16 @@ footer{
     <div class="modal-body" style="padding-bottom:0">
       <div class="view-meta" id="viewMeta"></div>
       <p id="viewDesc" style="margin-top:12px;font-size:13.5px;color:var(--ink-2);line-height:1.7"></p>
+      <div class="view-preview" id="viewPreview" hidden></div>
+      <div class="view-specs" id="viewSpecs" hidden></div>
     </div>
     <div class="view-code">
       <div class="code-bar">
         <span class="fname" id="viewLang"></span>
+        <div class="seg" id="viewSeg" hidden>
+          <button data-mode="html" class="on">HTML / CSS</button>
+          <button data-mode="react">React</button>
+        </div>
         <button class="copy-btn" id="btnCopyView">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <span>复制代码</span>
@@ -660,6 +738,7 @@ footer{
   </div>
 </div>
 
+<script src="assets/ui-components.js"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1095,7 +1174,46 @@ const SEED_TEMPLATES = [
 }
 ];
 
-const DEFAULT_CATS = ["网站","组件","仪表盘","落地页","工具函数","动画效果","移动端","其他"];
+const DEFAULT_CATS = ["网站","组件","仪表盘","落地页","工具函数","动画效果","移动端","UI 控件","其他"];
+
+/* =========================================================
+   UI 控件库 → 直接作为「模板」进库（不再是另一个 tab）
+   - 每个控件 = 一张模板卡：卡面实时跑控件本体
+   - 点开 = 实时预览 + 规范值 + HTML/CSS 与 React 两份代码
+   ========================================================= */
+const UI_CAT = "UI 控件";
+const UI_CATS_ORDER = ["界面比例","按钮规范","Tab 规范","列表规范","通用","布局","导航","数据录入","数据展示","反馈"];
+let activeUiCat = "全部";
+
+window.UI_TEMPLATES = (function(){
+  return (window.UI_COMPONENTS || []).map(c=>{
+    const html = (c.preview || "").trim();
+    const css  = (c.codeHtml || "").trim();
+    const code = `<!-- ${c.name}${c.en ? " · " + c.en : ""}${c.artboard ? " — 画板 " + c.artboard : ""} -->\n${html}\n\n<style>\n${css}\n</style>\n`;
+    return {
+      id: "ui-" + c.id,
+      title: c.name,
+      category: UI_CAT,
+      language: "HTML",
+      desc: c.desc || "",
+      code,
+      codeReact: c.code || "",
+      preview: html,
+      specs: c.specs || [],
+      artboard: c.artboard || "",
+      en: c.en || "",
+      uiCat: c.cat || "通用",
+      tags: c.tags || [],
+      ui: true
+    };
+  });
+})();
+
+/* 模板池：自己收藏的模板 + 内置 UI 控件 */
+function pool(){ return templates.concat(window.UI_TEMPLATES || []); }
+function findTpl(id){
+  return (window.UI_TEMPLATES || []).find(t=>t.id===id) || templates.find(t=>t.id===id);
+}
 
 let templates = [];
 let categories = [];
@@ -1119,6 +1237,7 @@ function load(){
   if(!Array.isArray(categories) || !categories.length) categories = [...DEFAULT_CATS];
   // 保留用户自建分类（模板里出现但默认列表里没有的）
   templates.forEach(t=>{ if(t.category && !categories.includes(t.category)) categories.push(t.category); });
+  if(!categories.includes("UI 控件")) categories.push("UI 控件");
 }
 function save(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
@@ -1203,7 +1322,7 @@ function hlCodePreview(code, language){
 
 /* ---------- 渲染 ---------- */
 function renderFilters(){
-  const visible = templates.filter(t=>!t.hidden);
+  const visible = pool().filter(t=>!t.hidden);
   const counts = { "全部": visible.length };
   visible.forEach(t=>{
     const c = t.category || "其他";
@@ -1220,7 +1339,33 @@ function renderFilters(){
   el.querySelectorAll(".chip").forEach(ch=>{
     ch.addEventListener("click", ()=>{
       activeCat = ch.dataset.cat;
+      activeUiCat = "全部";
       render();
+    });
+  });
+  renderSubFilters();
+}
+
+/* 选中「UI 控件」后出现的二级筛选：控件分类 */
+function renderSubFilters(){
+  const box = document.getElementById("subFilters");
+  if(!box) return;
+  if(activeCat !== UI_CAT){ box.hidden = true; box.innerHTML = ""; return; }
+  const all = pool().filter(t=>!t.hidden && t.category===UI_CAT);
+  const counts = { "全部": all.length };
+  all.forEach(t=>{ const c=t.uiCat||"通用"; counts[c]=(counts[c]||0)+1; });
+  const order = ["全部",
+    ...UI_CATS_ORDER.filter(c=>counts[c]),
+    ...Object.keys(counts).filter(k=>k!=="全部" && !UI_CATS_ORDER.includes(k))];
+  box.hidden = false;
+  box.innerHTML = order.map(c=>`
+    <button class="chip ${activeUiCat===c?"active":""}" data-uicat="${esc(c)}">
+      ${esc(c)}<span class="n">${counts[c]||0}</span>
+    </button>`).join("");
+  box.querySelectorAll(".chip").forEach(ch=>{
+    ch.addEventListener("click", ()=>{ activeUiCat = ch.dataset.uicat; render(); });
+  });
+}
 
 /* 封面视频：进入视口才播放，离开暂停（省资源 + 绕过浏览器自动播放限制） */
 (function(){
@@ -1245,27 +1390,29 @@ function renderFilters(){
   document.addEventListener('DOMContentLoaded', bindVideos);
   setInterval(bindVideos, 1500);
 })();
-    });
-  });
-}
 
 function render(){
   renderFilters();
   const grid = document.getElementById("grid");
   const kw = document.getElementById("searchInput").value.trim().toLowerCase();
 
-  let list = templates.filter(t=> !t.hidden && (activeCat==="全部" || t.category===activeCat));
+  let list = pool().filter(t=> !t.hidden && (activeCat==="全部" || t.category===activeCat));
+  if(activeCat===UI_CAT && activeUiCat!=="全部"){
+    list = list.filter(t=>(t.uiCat||"通用")===activeUiCat);
+  }
   if(kw){
     list = list.filter(t=>
       (t.title||"").toLowerCase().includes(kw) ||
       (t.desc||"").toLowerCase().includes(kw) ||
-      (t.code||"").toLowerCase().includes(kw)
+      (t.code||"").toLowerCase().includes(kw) ||
+      (t.en||"").toLowerCase().includes(kw) ||
+      (t.tags||[]).join(" ").toLowerCase().includes(kw)
     );
   }
 
   grid.innerHTML = "";
 
-  const visibleCount = templates.filter(t=>!t.hidden).length;
+  const visibleCount = pool().filter(t=>!t.hidden).length;
   if(visibleCount === 0){
     if(isOwner) grid.appendChild(makeEmptyState());
     else grid.appendChild(makeEmptyState());
@@ -1288,38 +1435,58 @@ function render(){
   }
 }
 
+/* UI 控件卡面：进入视口才真正挂载控件 DOM（省内存，69 个控件也不卡） */
+const uiObserver = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const frame = e.target;
+    if(frame.dataset.mounted) { uiObserver.unobserve(frame); return; }
+    const t = (window.UI_TEMPLATES||[]).find(x=>x.id===frame.dataset.ui);
+    if(t){
+      frame.dataset.mounted = "1";
+      frame.innerHTML = `<div class="ui-mini ui-stage">${t.preview}</div>`;
+    }
+    uiObserver.unobserve(frame);
+  });
+}, {rootMargin:"400px"});
+
 function makeCard(t, idx){
   const card = document.createElement("div");
-  card.className = "card";
+  card.className = "card" + (t.ui ? " ui-card" : "");
   card.style.animationDelay = Math.min(idx*0.03, 0.3) + "s";
-  card.innerHTML = `
-    <div class="card-code" title="点击查看完整代码">
-      ${t.video
+  const media = t.ui
+    ? `<div class="ui-frame" data-ui="${esc(t.id)}"><span class="ui-skeleton">控件加载中…</span></div>
+       <span class="ui-cat-badge">${esc(t.uiCat||"通用")}</span>
+       <span class="lang-badge">UI</span>`
+    : `${t.video
         ? `<video class="card-thumb" src="${esc(t.video)}" autoplay muted loop playsinline preload="auto"></video><span class="card-thumb-cap">动态预览</span>`
         : t.thumb
         ? `<img class="card-thumb" src="${esc(t.thumb)}" alt="${esc(t.title)}"><span class="card-thumb-cap">效果预览</span>`
         : `<pre><code>${hlCodePreview(t.code||"", t.language)}</code></pre>`}
-      <span class="lang-badge">${esc(t.language||"代码")}</span>
+       <span class="lang-badge">${esc(t.language||"代码")}</span>`;
+  card.innerHTML = `
+    <div class="card-code ${t.ui ? "ui-thumb" : ""}" title="${t.ui ? "点击查看控件规范与代码" : "点击查看完整代码"}">
+      ${media}
     </div>
     <div class="card-body">
-      <h3>${esc(t.title)}<span class="cat">${esc(t.category||"其他")}</span></h3>
+      <h3>${esc(t.title)}${t.en ? `<span class="cat-en">${esc(t.en)}</span>` : ""}<span class="cat">${esc(t.category||"其他")}</span></h3>
       <p>${esc(t.desc||"暂无描述")}</p>
     </div>
     <div class="card-meta">
       <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      ${new Date(t.updatedAt||t.createdAt||Date.now()).toLocaleDateString("zh-CN")}
-      <span style="margin-left:auto;font-family:var(--mono)">${(t.code||"").split("\n").length} 行</span>
+      ${t.ui ? `画板 ${esc(t.artboard||"—")}` : new Date(t.updatedAt||t.createdAt||Date.now()).toLocaleDateString("zh-CN")}
+      <span style="margin-left:auto;font-family:var(--mono)">${t.ui ? ((t.tags||[]).slice(0,2).map(x=>"#"+x).join(" ") || "规范值") : (t.code||"").split("\n").length + " 行"}</span>
     </div>
     <div class="card-actions">
       <button class="act-view">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        查看代码
+        ${t.ui ? "规范 / 代码" : "查看代码"}
       </button>
       <button class="act-copy">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         复制
       </button>
-      ${isOwner ? `
+      ${isOwner && !t.ui ? `
       <button class="act-edit">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         编辑
@@ -1329,12 +1496,14 @@ function makeCard(t, idx){
         删除
       </button>` : ""}
     </div>`;
+  const frame = card.querySelector(".ui-frame");
+  if(frame) uiObserver.observe(frame);
   card.querySelector(".card-code").addEventListener("click", ()=>openView(t.id));
   card.querySelector(".act-view").addEventListener("click", ()=>openView(t.id));
   card.querySelector(".act-copy").addEventListener("click", ()=>{
     copyText(t.code||"").then(ok=>toast(ok?"代码已复制到剪贴板":"复制失败", !ok));
   });
-  if(isOwner){
+  if(isOwner && !t.ui){
     card.querySelector(".act-edit").addEventListener("click", ()=>openForm(t.id));
     card.querySelector(".act-danger").addEventListener("click", ()=>{
       if(confirm(`确定删除模板「${t.title}」吗？此操作不可撤销。`)){
@@ -1385,36 +1554,83 @@ function makeEmptyState(){
 }
 
 /* ---------- 查看 ---------- */
+let viewCodeMode = "html";   // html | react（仅 UI 控件模板）
+
 function openView(id){
-  const t = templates.find(x=>x.id===id);
+  const t = findTpl(id);
   if(!t) return;
   viewingId = id;
+  viewCodeMode = "html";
   document.getElementById("viewTitle").textContent = t.title;
-  document.getElementById("viewMeta").innerHTML = `
-    <span class="view-tag accent">${esc(t.category||"其他")}</span>
-    <span class="view-tag">${esc(t.language||"代码")}</span>
-    <span class="view-tag">${(t.code||"").split("\n").length} 行</span>
-    <span class="view-tag">更新于 ${new Date(t.updatedAt||t.createdAt||Date.now()).toLocaleString("zh-CN")}</span>`;
+  document.getElementById("viewMeta").innerHTML = t.ui
+    ? `<span class="view-tag accent">UI 控件</span>
+       <span class="view-tag">${esc(t.uiCat||"通用")}</span>
+       <span class="view-tag">画板 ${esc(t.artboard||"—")}</span>
+       <span class="view-tag">${esc(t.en||"")}</span>`
+    : `<span class="view-tag accent">${esc(t.category||"其他")}</span>
+       <span class="view-tag">${esc(t.language||"代码")}</span>
+       <span class="view-tag">${(t.code||"").split("\n").length} 行</span>
+       <span class="view-tag">更新于 ${new Date(t.updatedAt||t.createdAt||Date.now()).toLocaleString("zh-CN")}</span>`;
   document.getElementById("viewDesc").textContent = t.desc || "";
-  document.getElementById("viewLang").textContent = (t.language||"代码").toLowerCase();
-  const codeEl = document.getElementById("viewCodeEl");
-  codeEl.innerHTML = hlCode(t.code||"", t.language);
-  document.getElementById("viewLines").textContent =
-    Array.from({length:(t.code||"").split("\n").length},(_,i)=>i+1).join("\n");
+
+  // UI 控件：实时预览 + 规范值
+  const pv = document.getElementById("viewPreview");
+  const sp = document.getElementById("viewSpecs");
+  if(t.ui){
+    pv.hidden = false;
+    pv.innerHTML = `<div class="ui-stage">${t.preview||""}</div>`;
+    const specs = t.specs || [];
+    sp.hidden = !specs.length;
+    sp.innerHTML = specs.map(s=>`<div class="sp">${esc(s[0])}<b>${esc(s[1])}</b></div>`).join("");
+  }else{
+    pv.hidden = true; pv.innerHTML = "";
+    sp.hidden = true; sp.innerHTML = "";
+  }
+
+  // 代码：控件可切 React / HTML+CSS
+  const seg = document.getElementById("viewSeg");
+  seg.hidden = !t.ui;
+  seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.mode==="html"));
+
+  paintViewCode(t);
   const btn = document.getElementById("btnCopyView");
   btn.classList.remove("copied");
   btn.querySelector("span").textContent = "复制代码";
+  document.getElementById("btnEditFromView").style.display = (isOwner && !t.ui) ? "" : "none";
   openOverlay("viewOverlay");
 }
+
+function currentViewCode(t){
+  if(t.ui && viewCodeMode === "react") return t.codeReact || "";
+  return t.code || "";
+}
+
+function paintViewCode(t){
+  const code = currentViewCode(t);
+  const lang = (t.ui && viewCodeMode === "react") ? "React (JSX)" : (t.language || "");
+  document.getElementById("viewLang").textContent =
+    (t.ui ? (viewCodeMode === "react" ? "control.jsx" : "control.html") : (t.language||"代码")).toLowerCase();
+  document.getElementById("viewCodeEl").innerHTML = hlCode(code, lang);
+  document.getElementById("viewLines").textContent =
+    Array.from({length: code.split("\n").length}, (_,i)=>i+1).join("\n");
+}
+
+document.getElementById("viewSeg").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  viewCodeMode = b.dataset.mode;
+  document.querySelectorAll("#viewSeg button").forEach(x=>x.classList.toggle("on", x===b));
+  const t = findTpl(viewingId); if(t) paintViewCode(t);
+});
+
 document.getElementById("btnCopyView").addEventListener("click", ()=>{
-  const t = templates.find(x=>x.id===viewingId);
+  const t = findTpl(viewingId);
   if(!t) return;
-  copyText(t.code||"").then(ok=>{
+  copyText(currentViewCode(t)).then(ok=>{
     const btn = document.getElementById("btnCopyView");
     if(ok){
       btn.classList.add("copied");
       btn.querySelector("span").textContent = "已复制 ✓";
-      toast("代码已复制到剪贴板");
+      toast(t.ui && viewCodeMode==="react" ? "React 代码已复制" : "代码已复制到剪贴板");
     }else toast("复制失败", true);
   });
 });
