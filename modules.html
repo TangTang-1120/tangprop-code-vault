@@ -6,6 +6,7 @@
 <title>TangProp · 组件模块</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <meta name="theme-color" content="#52B6FB">
+<link rel="stylesheet" href="assets/ui-components.css">
 <style>
 :root{
   --bg:#f7f8fa; --bg-soft:#eef0f4; --card:#ffffff;
@@ -185,6 +186,24 @@ a{color:inherit;text-decoration:none}
 .size-apply:hover{border-color:var(--accent);color:var(--accent-ink)}
 .size-note{font-size:10px;color:var(--ink-3);line-height:1.5;margin-top:8px}
 
+/* UI 控件预览与属性 */
+.ui-cmp-preview{padding:6px 2px}
+.ui-cmp-preview .an-box{background:transparent}
+.ui-lib span{font-size:11px}
+.ui-props-info{margin-bottom:8px}
+.ui-props-tag{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(120deg,#52b6fb,#2f9bee);border-radius:5px;padding:2px 8px;margin-bottom:10px}
+.ui-props-name{font-size:17px;font-weight:800;line-height:1.3}
+.ui-props-en{font-size:11px;color:var(--ink-3);font-family:var(--mono);margin-top:3px}
+.ui-props-desc{font-size:12px;color:var(--ink-2);line-height:1.7;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ui-props-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.ui-props-tags span{font-size:10.5px;color:var(--accent-ink);background:var(--accent-soft);border-radius:5px;padding:2px 7px}
+.ui-props-specs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ui-props-specs>div{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.ui-props-specs b{color:var(--ink-2);font-weight:600}
+.ui-props-specs span{color:var(--ink);font-family:var(--mono);font-size:11px;text-align:right}
+.ui-props-link{display:block;margin-top:14px;font-size:11.5px;color:var(--accent-ink);font-weight:700}
+.ui-props-link:hover{text-decoration:underline}
+
 /* Toast */
 .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:#fff;padding:10px 18px;border-radius:10px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:var(--shadow-lg)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -333,6 +352,7 @@ a{color:inherit;text-decoration:none}
   </div>
 </div>
 
+<script src="assets/ui-components.js"></script>
 <script>
 /* ============ 组件定义 ============ */
 const ICONS={
@@ -410,6 +430,16 @@ function renderLib(filter=''){
     });
     html+='</div></div>';
   });
+  // UI 控件库（69 个 Ant Design 风格控件，来自 components.html）
+  const uilist=window.UI_COMPONENTS||[];
+  const matched=uilist.filter(c=>(c.name+' '+(c.en||'')+' '+(c.cat||'')+' '+(c.tags||[]).join(' ')).toLowerCase().includes(filter.toLowerCase()));
+  if(matched.length){
+    html+=`<div class="lib-group"><h4>UI 控件库 · ${matched.length}</h4><div class="lib-items">`;
+    matched.forEach(c=>{
+      html+=`<button class="lib-item ui-lib" draggable="true" data-type="ui|${c.id}" title="${esc(c.name)} · ${esc(c.desc||'')}">${sIcon('grid')}<span>${esc(c.name)}</span></button>`;
+    });
+    html+='</div></div>';
+  }
   box.innerHTML=html||'<div style="font-size:12px;color:var(--ink-3);padding:10px">没有匹配的组件</div>';
   box.querySelectorAll('.lib-item').forEach(el=>{
     el.addEventListener('dragstart',e=>{
@@ -427,7 +457,13 @@ function opts(str){return String(str||'').split(/[,，]/).map(s=>s.trim()).filte
 function renderComp(c){
   const p=c.props, req=p.required?'<span class="f-req">*</span>':'';
   let inner='';
+  // UI 控件库：直接复用 components.html 的预览 HTML + an-* 样式
+  if(c.type==='ui'){
+    const def=(window.UI_COMPONENTS||[]).find(x=>x.id===c.uiId);
+    inner=def ? `<div class="ui-cmp-preview">${def.preview}</div>` : '<div class="f-text">控件数据缺失</div>';
+  }
   switch(c.type){
+    case 'ui': break;
     case 'text': case 'number':
       inner=`<label class="f-label">${esc(p.label)}${req}</label><input class="f-input" type="${c.type==='number'?'number':'text'}" placeholder="${esc(p.placeholder||'')}">`;break;
     case 'textarea':
@@ -469,7 +505,9 @@ function renderComp(c){
     case 'button':
       inner=`<button class="f-btn ${p.variant==='ghost'?'ghost':'primary'}">${esc(p.text)}</button>`;break;
   }
-  const label=(LIB.flatMap(g=>g.items).find(x=>x.t===c.type)||{}).n||c.type;
+  const label=c.type==='ui'
+    ? ((window.UI_COMPONENTS||[]).find(x=>x.id===c.uiId)||{}).name||'UI 控件'
+    : (LIB.flatMap(g=>g.items).find(x=>x.t===c.type)||{}).n||c.type;
   return `<div class="cmp ${selected===c.id?'selected':''}" data-id="${c.id}">
     <span class="cmp-tag">${esc(label)}</span>
     <div class="cmp-bar">
@@ -511,6 +549,25 @@ function renderProps(){
   const c=comps.find(x=>x.id===selected);
   if(!c){box.innerHTML='<div class="empty-props">选中画布上的组件<br>在这里编辑它的属性</div>';return;}
   const p=c.props;
+  // UI 控件：显示来源信息（预览来自 UI 控件库，属性只读）
+  if(c.type==='ui'){
+    const def=(window.UI_COMPONENTS||[]).find(x=>x.id===c.uiId)||{};
+    box.innerHTML=`<div class="ui-props-info">
+      <div class="ui-props-tag">UI 控件库</div>
+      <div class="ui-props-name">${esc(def.name||'UI 控件')}</div>
+      <div class="ui-props-en">${esc(def.en||'')}</div>
+      <div class="ui-props-desc">${esc(def.desc||'')}</div>
+      <div class="ui-props-tags">${(def.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>
+      ${(def.specs||[]).length?`<div class="ui-props-specs">${def.specs.map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>`:''}
+      <a class="ui-props-link" href="components.html" target="_blank">在 UI 控件库查看完整规范 ↗</a>
+    </div>
+    <div class="props-actions">
+      <button class="btn btn-outline" data-pa="copy">复制</button>
+      <button class="btn btn-outline" data-pa="del" style="color:var(--danger)">删除</button>
+    </div>`;
+    box.querySelectorAll('[data-pa]').forEach(b=>b.addEventListener('click',()=>handleAct(b.dataset.pa,c.id)));
+    return;
+  }
   let h='';
   const has=(k)=>k in p;
   if(has('label')) h+=propField('label','字段标题',p.label);
@@ -546,6 +603,17 @@ function renderProps(){
 
 /* ============ 操作 ============ */
 function addComp(type,index){
+  // UI 控件库组件：type = "ui|<component-id>"
+  if(type.startsWith('ui|')){
+    const uiId=type.slice(3);
+    const def=(window.UI_COMPONENTS||[]).find(x=>x.id===uiId);
+    if(!def) return;
+    const c={id:uid(),type:'ui',uiId,props:{}};
+    if(index==null) comps.push(c); else comps.splice(index,0,c);
+    selected=c.id; renderCanvas(); renderProps(); save();
+    toast(`已添加控件「${def.name}」`);
+    return;
+  }
   const def=LIB.flatMap(g=>g.items).find(x=>x.t===type);
   if(!def) return;
   const c={id:uid(),type,props:JSON.parse(JSON.stringify(def.p))};
@@ -592,6 +660,11 @@ function buildHTML(){
     const p=c.props, req=p.required?'<span style="color:#d64545">*</span>':'';
     let s='';
     switch(c.type){
+      case 'ui':{
+        const def=(window.UI_COMPONENTS||[]).find(x=>x.id===c.uiId)||{};
+        s=`<div class="an-box">${def.preview||''}</div>`;
+        break;
+      }
       case 'text':case 'number':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}${req}</label><input type="${c.type==='number'?'number':'text'}" placeholder="${esc(p.placeholder||'')}" style="width:100%;padding:9px 11px;border:1px solid #d9d9d9;border-radius:8px">`;break;
       case 'textarea':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}${req}</label><textarea rows="3" placeholder="${esc(p.placeholder||'')}" style="width:100%;padding:9px 11px;border:1px solid #d9d9d9;border-radius:8px"></textarea>`;break;
       case 'select':s=`<label style="display:block;font-weight:700;margin-bottom:6px">${esc(p.label)}${req}</label><select style="width:100%;padding:9px 11px;border:1px solid #d9d9d9;border-radius:8px"><option>请选择</option>${opts(p.options).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;break;
@@ -621,6 +694,7 @@ function buildHTML(){
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(document.getElementById('formTitle').textContent)}</title>
 <!-- 画板规范：${esc(curSize.name)} · ${curSize.w} × ${curSize.h}（CSS 逻辑像素） -->
+${comps.some(c=>c.type==='ui')?`<style>\n:root{--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--ink-2:#5b6270;--ink-3:#9aa1ad;--line:#e5e8ee;--bg-soft:#eef0f4;--artboard:#fff;--card:#fff;--ink:#17181c;--accent:#1677ff;--accent-soft:#e6f4fe;--accent-ink:#0e79c4}\n${window.UI_CSS_CACHED||''}\n</style>`:''}
 </head>
 <body style="max-width:${curSize.w}px;margin:40px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#17181c">
 <h1 style="margin-bottom:6px">${esc(document.getElementById('formTitle').textContent)}</h1>
@@ -785,6 +859,8 @@ function initSize(){
 
 /* ============ 启动 ============ */
 renderLib(); load(); renderCanvas(); initSize();
+// 缓存 UI 控件 CSS，供导出 HTML 内联（保证导出的 an-* 控件有样式）
+fetch('assets/ui-components.css').then(r=>r.text()).then(t=>{window.UI_CSS_CACHED=t}).catch(()=>{});
 </script>
 </body>
 </html>
