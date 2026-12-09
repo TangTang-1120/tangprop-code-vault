@@ -154,8 +154,8 @@ input,select,textarea{font-family:inherit;color:var(--ink)}
   background:linear-gradient(120deg,#52b6fb,#2f9bee 55%,#5b7bf0);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.hero h1 .sep{color:var(--ink-3);font-weight:300;margin:0 2px}
-.hero p{margin-top:14px;font-size:16px;color:var(--ink-2);max-width:520px;margin-left:auto;margin-right:auto;line-height:1.7}
+.hero h1 .sep{color:var(--ink-3);font-weight:300;margin:0 0 0 -.3em}
+.hero p{margin-top:16px;font-size:17px;letter-spacing:.2px;color:var(--ink-2);max-width:520px;margin-left:auto;margin-right:auto;line-height:1.7}
 .search-wrap{max-width:560px;margin:32px auto 0;position:relative}
 .search-wrap svg{
   position:absolute;left:16px;top:50%;transform:translateY(-50%);
@@ -441,7 +441,8 @@ footer{
   border-top:1px solid var(--line);
 }
 @media (max-width:640px){
-  .hero h1{font-size:30px}
+  .hero h1{font-size:26px}
+  .hero p{font-size:15px}
   .hero{padding:48px 20px 20px}
   .grid{padding:0 20px}
   .topbar{padding:12px 20px}
@@ -499,8 +500,8 @@ footer{
 
 <!-- Hero -->
 <section class="hero">
-  <h1>代码流转，逻辑不倦<span class="sep">｜</span><em>迭代不息，重构无限</em></h1>
-  <p>每张卡片就是一个模板位：站长解锁后可存代码、改代码；访客随时浏览、查看、一键复制。</p>
+  <h1>看得见的设计<span class="sep">，</span><em>拿得走的代码</em></h1>
+  <p>UI 与交互模板全部免费，代码一键复制。</p>
   <div class="search-wrap">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <input id="searchInput" type="text" placeholder="搜索模板名称、描述或代码内容…">
