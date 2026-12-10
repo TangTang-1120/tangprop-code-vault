@@ -676,6 +676,14 @@ body.dark .card-code.ui-thumb{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
           <button data-mode="html" class="on">HTML / CSS</button>
           <button data-mode="react">React</button>
         </div>
+        <button class="copy-btn" id="btnOpenView" title="在新窗口打开可运行页面">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>
+          <span>新窗口</span>
+        </button>
+        <button class="copy-btn" id="btnExportView" title="下载内联全部样式的单文件 HTML">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>导出 .html</span>
+        </button>
         <button class="copy-btn" id="btnCopyView">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <span>复制代码</span>
@@ -1257,6 +1265,7 @@ window.UI_TEMPLATES = (function(){
       desc: c.desc || "",
       code,
       codeReact: c.code || "",
+      codeHtml: css,
       preview: html,
       specs: c.specs || [],
       artboard: c.artboard || "",
@@ -1658,6 +1667,83 @@ function openView(id){
   document.getElementById("btnEditFromView").style.display = (isOwner && !t.ui) ? "" : "none";
   openOverlay("viewOverlay");
 }
+
+/* ---------- 控件模板：可运行单文件导出 ---------- */
+/* 站内预览依赖 ui-components.css / ui-extra.css；单独保存 HTML 时必须内联，
+   否则 an-* 类和主题变量丢失，打开就是裸样式。 */
+window.UI_FULL_CSS = "";
+Promise.all([
+  fetch("assets/ui-components.css").then(r=>r.text()).catch(()=>""),
+  fetch("assets/ui-extra.css").then(r=>r.text()).catch(()=>"")
+]).then(parts=>{ window.UI_FULL_CSS = parts.join("\n"); });
+
+function viewRootCSS(){
+  try{
+    let out="";
+    for(const sheet of document.styleSheets){
+      let rules; try{ rules=sheet.cssRules; }catch(e){ continue; }
+      for(const r of rules){ if(r.selectorText===":root") out += r.cssText + "\n"; }
+    }
+    if(out.trim()) return out;
+  }catch(e){}
+  return ':root{--bg:#f7f8fa;--bg-soft:#eef0f4;--card:#fff;--ink:#17181c;--ink-2:#5b6270;--ink-3:#9aa1ad;--line:#e5e8ee;--accent:#52B6FB;--accent-soft:#e6f4fe;--accent-ink:#0e79c4;--accent-hover:#2fa4f0;--danger:#d64545;--danger-soft:#fdeaea;--ok:#1a9e6c;--radius:16px;--shadow:0 1px 2px rgba(23,24,28,.04),0 8px 24px rgba(23,24,28,.06);--shadow-lg:0 4px 12px rgba(23,24,28,.08),0 24px 60px rgba(23,24,28,.14);--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}';
+}
+function viewSafe(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function standaloneHTML(t){
+  if(!t) return "";
+  if(!t.ui) return t.code || "";               // 自建代码片段本身就是完整内容
+  const title = t.title || "控件模板";
+  const desc  = t.desc || "";
+  const css   = (window.UI_FULL_CSS||"") + "\n" + (t.codeHtml||"");
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${viewSafe(title)}</title>
+<!-- TangProp 控件模板导出：样式已全部内联，零外部依赖 -->
+<style>
+${viewRootCSS()}
+body{margin:0;padding:40px 24px;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.ex-wrap{max-width:1080px;margin:0 auto}
+.ex-head{margin-bottom:18px}
+.ex-head h1{font-size:20px;font-weight:800;margin:0 0 6px}
+.ex-head p{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.ex-stage{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:32px;min-height:180px;display:flex;align-items:center;justify-content:center}
+.ex-stage>*{max-width:100%}
+.ex-foot{margin-top:14px;font-size:11px;color:var(--ink-3)}
+${css}
+</style>
+</head>
+<body>
+<div class="ex-wrap">
+  <div class="ex-head"><h1>${viewSafe(title)}</h1>${desc?`<p>${viewSafe(desc)}</p>`:""}</div>
+  <div class="ex-stage ui-stage">${t.preview||""}</div>
+  <div class="ex-foot">TangProp · ${viewSafe(t.en||"UI Component")} · 单文件离线可用</div>
+</div>
+</body>
+</html>`;
+}
+function downloadViewHTML(){
+  const t=findTpl(viewingId); if(!t) return;
+  const html=standaloneHTML(t);
+  const blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=(t.title||"控件模板").replace(/[\\/:*?"<>|]/g,"_").trim()+".html";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast(t.ui ? "已导出 HTML（样式已内联，可直接打开）" : "已导出代码文件");
+}
+document.getElementById("btnExportView").addEventListener("click",downloadViewHTML);
+document.getElementById("btnOpenView").addEventListener("click",()=>{
+  const t=findTpl(viewingId); if(!t) return;
+  const url=URL.createObjectURL(new Blob([standaloneHTML(t)],{type:"text/html;charset=utf-8"}));
+  window.open(url,"_blank");
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+});
 
 function currentViewCode(t){
   if(t.ui && viewCodeMode === "react") return t.codeReact || "";
