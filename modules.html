@@ -435,6 +435,7 @@ body.dark .ex-viewport{background-image:linear-gradient(45deg,rgba(255,255,255,.
       <div class="tools">
         <div class="sel-tools" id="selTools" hidden>
           <button id="btnElMode" class="btn-elmode" title="元素模式：单独编辑控件里的每个标签 / 按钮 / 文字"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.5 18 2.1-7.4L20 11.5 3 3Z"/></svg></button>
+          <button id="btnSplit" data-sa="split" title="把一组控件拆成多个独立组件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
           <button data-sa="front" title="置顶"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0-12-5 5m5-5 5 5"/><path d="M5 20h14"/></svg></button>
           <button data-sa="up" title="上移一层"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
           <button data-sa="down" title="下移一层"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m0 0 6-6m-6 6-6-6"/></svg></button>
@@ -737,6 +738,25 @@ function renderLib(filter=''){
   });
 }
 
+/* ============ 拆分：一组并列控件 → 多个真正独立的组件 ============ */
+function splitPreview(preview){
+  if(!preview) return null;
+  const root=document.createElement('div'); root.innerHTML=preview;
+  let box=root;
+  /* 顶层常常是一个 flex/grid 容器，下钻最多两层拿到并列项 */
+  for(let d=0;d<2;d++){
+    if(box.children.length===1){
+      const only=box.firstElementChild;
+      if(only && only.children.length>=2){ box=only; continue; }
+    }
+    break;
+  }
+  const kids=Array.prototype.slice.call(box.children);
+  if(kids.length<2) return null;
+  if(!kids.every(function(k){ return (k.textContent||'').trim() || k.querySelector('svg,img'); })) return null;
+  return kids.map(function(k){ return k.outerHTML; });
+}
+
 /* ============ 元素级编辑：把控件内部每一项变成可单独改的对象 ============ */
 const EL_ICON_PATHS={
   arrow:'M5 12h14m-6-6 6 6-6 6',
@@ -796,7 +816,12 @@ function renderComp(c,i){
   // UI 控件库：直接复用 components.html 的预览 HTML + an-* 样式
   if(c.type==='ui'){
     const def=(window.UI_COMPONENTS||[]).find(x=>x.id===c.uiId);
-    inner=def ? `<div class="ui-cmp-preview">${def.preview}</div>` : '<div class="f-text">控件数据缺失</div>';
+    let html=def?def.preview:'';
+    if(def && c.uiSlice!=null){
+      const parts=splitPreview(def.preview);
+      if(parts && parts[c.uiSlice]!=null) html=parts[c.uiSlice];
+    }
+    inner=def ? `<div class="ui-cmp-preview">${html}</div>` : '<div class="f-text">控件数据缺失</div>';
   }
   switch(c.type){
     case 'ui': break;
@@ -1053,7 +1078,10 @@ let cvScale=1, zoomMode='fit';
 const ZOOM_STEPS=[0.25,0.5,0.75,1,1.25,1.5,2];
 
 function compName(c){
-  if(c.type==='ui') return ((window.UI_COMPONENTS||[]).find(x=>x.id===c.uiId)||{}).name||'UI 控件';
+  if(c.type==='ui'){
+    const nm=((window.UI_COMPONENTS||[]).find(x=>x.id===c.uiId)||{}).name||'UI 控件';
+    return c.uiSlice!=null ? nm+' · '+(c.uiSlice+1) : nm;
+  }
   return (LIB.flatMap(g=>g.items).find(x=>x.t===c.type)||{}).n||c.type;
 }
 function nextY(){
@@ -1237,6 +1265,25 @@ function addComp(type,at){
     const uiId=type.slice(3);
     const def=(window.UI_COMPONENTS||[]).find(x=>x.id===uiId);
     if(!def) return;
+    const parts=splitPreview(def.preview);
+    if(parts && parts.length>1){
+      snapshot();
+      const w=Math.min(480,Math.max(160,curSize.w-48));
+      const bx=at?Math.max(0,Math.round(at.x)):24;
+      let by=at?Math.max(0,Math.round(at.y)):nextY();
+      const made=parts.map(function(html,i){
+        const nc={id:uid(),type:'ui',uiId:uiId,uiSlice:i,props:{}};
+        nc.box={x:bx,y:by,w:w,h:40};
+        nc.autoH=true;
+        by+=60;
+        return nc;
+      });
+      comps.push.apply(comps,made);
+      selected=made[0].id;
+      renderCanvas(); renderProps(); save();
+      toast('已拆成 '+made.length+' 个独立组件，可分别拖动编辑');
+      return;
+    }
     c={id:uid(),type:'ui',uiId:uiId,props:{}};
   }else{
     const def=LIB.flatMap(g=>g.items).find(x=>x.t===type);
@@ -1269,6 +1316,23 @@ function handleAct(act,id){
   else if(act==='front'){ const t=comps.splice(i,1)[0]; comps.push(t); }
   else if(act==='back'){ const t=comps.splice(i,1)[0]; comps.unshift(t); }
   else if(act==='lock'){ comps[i].lock=!comps[i].lock; toast(comps[i].lock?'已锁定，不能再拖动':'已解锁'); }
+  else if(act==='split'){
+    const c0=comps[i];
+    if(c0.type!=='ui'){ toast('这个组件不能拆分'); return; }
+    const def=(window.UI_COMPONENTS||[]).find(x=>x.id===c0.uiId);
+    const parts=def?splitPreview(def.preview):null;
+    if(!parts||parts.length<2){ toast('这个控件只有一项，不用拆'); return; }
+    const made=parts.map(function(html,k){
+      const nc=JSON.parse(JSON.stringify(c0));
+      nc.id=uid(); nc.uiSlice=k; nc.elOverrides={}; delete nc.lock;
+      nc.box={x:c0.box.x,y:c0.box.y+k*60,w:c0.box.w,h:40};
+      nc.autoH=true;
+      return nc;
+    });
+    comps.splice.apply(comps,[i,1].concat(made));
+    selected=made[0].id;
+    toast('已拆成 '+made.length+' 个独立组件');
+  }
   renderCanvas(); renderProps(); save();
 }
 function tidy(){
@@ -1400,7 +1464,9 @@ function buildHTML(){
     switch(c.type){
       case 'ui':{
         const def=(window.UI_COMPONENTS||[]).find(x=>x.id===c.uiId)||{};
-        const eTmp=document.createElement('div'); eTmp.innerHTML=def.preview||'';
+        let src=def.preview||'';
+        if(c.uiSlice!=null){ const parts=splitPreview(src); if(parts&&parts[c.uiSlice]!=null) src=parts[c.uiSlice]; }
+        const eTmp=document.createElement('div'); eTmp.innerHTML=src;
         collectEls(eTmp).forEach(function(el,idx){ applyElOverride(el,(c.elOverrides||{})[idx]); });
         s=`<div class="an-box">${eTmp.innerHTML}</div>`;
         break;
