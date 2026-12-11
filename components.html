@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TangProp · UI 控件库</title>
+<title>TangProp · Figma 组件库</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <meta name="theme-color" content="#52B6FB">
 <style>
@@ -26,7 +26,10 @@
   --copy-bg:rgba(27,31,36,.06); --copy-hover:rgba(27,31,36,.12); --copy-ok:#1a9e6c;
   /* 控件库专用 */
   --canvas:#eceef2; --artboard:#ffffff; --dot:rgba(23,24,28,.10);
-  --measure:#c026d3; --measure-soft:rgba(192,38,211,.12);
+  --measure:#1e90ff; --measure-soft:rgba(30,144,255,.14);
+  /* Figma Design Tokens */
+  --fig-blue:#0d99ff; --fig-purple:#9747ff; --fig-green:#14ae5c;
+  --fig-canvas:#e5e5e5; --fig-frame:#ffffff;
   --sel:#52B6FB;
 }
 body.dark{
@@ -45,7 +48,9 @@ body.dark{
   --tk-tag:#7ee787; --tk-attr:#d2a8ff; --tk-fn:#d2a8ff;
   --copy-bg:rgba(255,255,255,.08); --copy-hover:rgba(255,255,255,.16); --copy-ok:#4ade80;
   --canvas:#101216; --artboard:#1c1f25; --dot:rgba(255,255,255,.09);
-  --measure:#e879f9; --measure-soft:rgba(232,121,249,.14);
+  --measure:#4aa8ff; --measure-soft:rgba(74,168,255,.16);
+  --fig-blue:#0d99ff; --fig-purple:#b085ff; --fig-green:#3ecf8e;
+  --fig-canvas:#1e1e1e; --fig-frame:#2c2c2c;
   --sel:#52B6FB;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -134,7 +139,7 @@ a{color:inherit;text-decoration:none}
 .mini-btn:hover{color:var(--accent-ink);border-color:var(--accent)}
 .mini-btn svg{width:13px;height:13px}
 
-/* ============ Sketch 画板 ============ */
+/* ============ Figma 画板 (Frame) ============ */
 .canvas{background:var(--canvas);padding:26px 26px 40px;position:relative;overflow-x:auto;
   background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:16px 16px}
 .board-wrap{position:relative;display:inline-block;min-width:100%}
@@ -143,7 +148,7 @@ a{color:inherit;text-decoration:none}
 .show-meas .board::before,.show-meas .board::after{content:"";position:absolute;pointer-events:none}
 .show-meas .board::before{top:0;left:0;right:0;border-top:1px dashed var(--measure-soft)}
 .show-meas .board::after{top:0;bottom:0;left:0;border-left:1px dashed var(--measure-soft)}
-/* 选中锚点（Sketch selection） */
+/* 选中锚点（Figma selection） */
 .sel-box{position:absolute;inset:8px;border:1.5px solid var(--sel);pointer-events:none;opacity:0;transition:opacity .2s}
 .card:hover .sel-box{opacity:1}
 .sel-box i{position:absolute;width:7px;height:7px;background:#fff;border:1.5px solid var(--sel);border-radius:1px}
@@ -162,6 +167,22 @@ a{color:inherit;text-decoration:none}
 .measure.v span{position:absolute;left:5px;top:50%;transform:translateY(-50%);background:var(--artboard);padding:0 4px}
 .measure.callout{border:0;color:var(--measure)}
 .measure.callout span{background:var(--measure-soft);padding:2px 7px;border-radius:4px}
+
+/* ============ Figma 规范标识 ============ */
+.figma-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px;padding:3px 7px;letter-spacing:.2px}
+.figma-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 20px;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(13,153,255,.06),transparent 70%);font-size:10.5px}
+.figma-meta .fm-dot{width:6px;height:6px;border-radius:2px;background:var(--fig-blue);flex:none}
+.figma-meta .fm-k{font-weight:800;color:var(--ink-3);font-family:var(--mono)}
+.figma-meta .fm-v{font-weight:600;color:var(--ink-2);font-family:var(--mono)}
+.figma-meta .fm-sep{color:var(--line)}
+/* Figma token 说明卡 */
+.figma-token{margin:0 0 22px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.figma-token h4{font-size:13px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+.figma-token h4 svg{vertical-align:middle}
+.figma-token p{font-size:12px;color:var(--ink-2);line-height:1.7}
+.figma-token .swatches{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.figma-token .sw{display:flex;align-items:center;gap:6px;font-size:10.5px;font-family:var(--mono);color:var(--ink-2);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+.figma-token .sw i{width:10px;height:10px;border-radius:3px;display:inline-block}
 
 /* ============ 规范条 ============ */
 .specs{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line)}
@@ -606,7 +627,7 @@ body.dark .an-calendar-h{color:#e8eaed}
     <img class="brand-logo" src="assets/tangprop-logo.png" alt="TangProp" onerror="this.style.display='none'">
     <span class="brand-divider"></span>
     <span class="brand-sub">代码模板库</span>
-    <span class="brand-badge">UI 控件库</span>
+    <span class="brand-badge">Figma 组件库</span>
   </a>
   <div class="topbar-actions">
     <button class="btn btn-ghost btn-menu" id="btnMenu" title="打开分类导航" aria-label="打开分类导航">
@@ -644,14 +665,27 @@ body.dark .an-calendar-h{color:#e8eaed}
 
   <main class="main">
     <div class="hero">
-      <h1>通用 UI <em>控件库</em></h1>
-      <p class="lead">汇集 <b>Ant Design / Arco / TDesign / Element Plus / shadcn / Vant</b> 等各大网站的高频通用控件，配上尺寸标注与可运行代码，做成一套 Sketch 风格画板。<b>重复组件已合并</b>（如 Arco 的 Descriptions 与 Ant Design 描述列表为同一组件）。开启标注开关即可查看紫色测量线。</p>
+      <h1>通用 UI <em>组件库</em></h1>
+      <p class="lead">汇集 <b>Ant Design / Arco / TDesign / Element Plus / shadcn / Vant</b> 等各大网站的高频通用控件，按 <b>Figma 组件规范</b>整理：统一 Frame 画板、尺寸标注、变体命名与可运行代码。<b>重复组件已合并</b>（如 Arco 的 Descriptions 与 Ant Design 描述列表为同一组件）。开启标注开关即可查看蓝色测量线。</p>
       <div class="meta-row">
         <span class="meta-chip"><i></i><span id="statComp">0</span> 个组件</span>
         <span class="meta-chip"><i></i><span id="statCat">0</span> 个分类</span>
-        <span class="meta-chip meas"><i></i>Sketch 尺寸标注</span>
+        <span class="meta-chip meas"><i></i>Figma 尺寸标注</span>
         <span class="meta-chip"><i></i>代码默认折叠</span>
         <span class="meta-chip"><i></i><span id="statRes">0</span> 个设计系统资源</span>
+      </div>
+    </div>
+
+    <div class="figma-token">
+      <h4><svg viewBox="0 0 24 24" width="14" height="14"><path fill="#0d99ff" d="M8.5 2h3.5v6.5H8.5a3.25 3.25 0 1 1 0-6.5z"/><path fill="#1abcfe" d="M12 2h3.5a3.25 3.25 0 1 1 0 6.5H12z"/><path fill="#0d99ff" d="M8.5 8.5H12v6.5H8.5a3.25 3.25 0 1 1 0-6.5z"/><path fill="#f24e1e" d="M8.5 15H12v3.25A3.25 3.25 0 1 1 8.5 15z"/><path fill="#a259ff" d="M12 8.5h3.5a3.25 3.25 0 1 1 0 6.5H12z"/></svg> Figma 组件规范 · Design Tokens</h4>
+      <p>本库按 Figma 组件规范组织：每个条目是一个 <b>Component</b>，具备 Variants（属性 = 值）与 Auto layout 描述；画板统一采用 Frame 画布与蓝色测量线；色彩遵循 Figma 基础色板，可直接对照 Figma 变量面板使用。</p>
+      <div class="swatches">
+        <span class="sw"><i style="background:#0d99ff"></i>Blue 500 · #0D99FF</span>
+        <span class="sw"><i style="background:#9747ff"></i>Purple 500 · #9747FF</span>
+        <span class="sw"><i style="background:#14ae5c"></i>Green 500 · #14AE5C</span>
+        <span class="sw"><i style="background:#f24e1e"></i>Red 500 · #F24E1E</span>
+        <span class="sw"><i style="background:#ff7262"></i>Coral 500 · #FF7262</span>
+        <span class="sw"><i style="background:#ffcd29"></i>Yellow 500 · #FFCD29</span>
       </div>
     </div>
 
@@ -660,7 +694,7 @@ body.dark .an-calendar-h{color:#e8eaed}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
         <input id="search" type="text" placeholder="搜索组件名 / 英文名 / 关键词…">
       </div>
-      <button class="toggle" id="btnMeasure" title="显示 / 隐藏 Sketch 尺寸标注">
+      <button class="toggle" id="btnMeasure" title="显示 / 隐藏 Figma 尺寸标注">
         <span class="sw"></span><span>尺寸标注</span>
       </button>
     </div>
@@ -675,7 +709,7 @@ body.dark .an-calendar-h{color:#e8eaed}
 <script>
 "use strict";
 /* =========================================================
-   TangProp · UI 控件库
+   TangProp · Figma 组件库
    数据：Ant Design 组件总览（去重）+ Arco Descriptions 增强
    ========================================================= */
 
@@ -2563,13 +2597,14 @@ function cardHTML(c,idx){
     <div class="card-head">
       <span class="tag">${esc(c.cat)}</span>
       <div class="names"><h3>${esc(c.name)}</h3><span class="en">${esc(c.en)}</span></div>
+      <span class="figma-badge" title="Figma Component · ${esc(c.cat)}"><svg viewBox="0 0 24 24" width="11" height="11"><path fill="#0d99ff" d="M8.5 2h3.5v6.5H8.5a3.25 3.25 0 1 1 0-6.5z"/><path fill="#1abcfe" d="M12 2h3.5a3.25 3.25 0 1 1 0 6.5H12z"/><path fill="#0d99ff" d="M8.5 8.5H12v6.5H8.5a3.25 3.25 0 1 1 0-6.5z"/><path fill="#f24e1e" d="M8.5 15H12v3.25A3.25 3.25 0 1 1 8.5 15z"/><path fill="#a259ff" d="M12 8.5h3.5a3.25 3.25 0 1 1 0 6.5H12z"/></svg>Component</span>
       <span class="spacer"></span>
       <button class="mini-btn" data-copy="${idx}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制 React 代码</button>
       <div class="desc">${esc(c.desc)}</div>
     </div>
     <div class="canvas">
       <div class="board-wrap">
-        <div class="board-label">${esc(c.en)} · ${c.artboard||"AUTO"} px</div>
+        <div class="board-label">⌗ ${esc(c.en)} · ${c.artboard||"AUTO"} px · FRAME</div>
         <div class="board" style="${c.boardStyle||""}">
           ${c.preview}
           <div class="sel-box"><i></i><i></i><i></i><i></i></div>
@@ -2577,6 +2612,7 @@ function cardHTML(c,idx){
         </div>
       </div>
     </div>
+    <div class="figma-meta"><span class="fm-dot"></span><span class="fm-k">Variants</span><span class="fm-v">Property = Value</span><span class="fm-sep">·</span><span class="fm-k">Auto layout</span><span class="fm-v">${c.figmaAuto||"Horizontal / Vertical"}</span><span class="fm-sep">·</span><span class="fm-k">Instance</span><span class="fm-v">可替换属性</span></div>
     <div class="specs">${specs}</div>
     <details class="code-fold">
       <summary>
