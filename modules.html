@@ -766,16 +766,32 @@ const EL_ICON_PATHS={
   star:'m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9L12 3Z',
   search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3'
 };
+/* 复合元素：这些容器整体作为「一个元素」，其内部子项不再单独列出 */
+const COMPOSITE_EL_SEL='.an-alert,.ant-alert,.an-tag,.an-badge,.f-alert';
 function collectEls(root){
-  return Array.prototype.slice.call(root.querySelectorAll('*')).filter(function(el){
+  const all=Array.prototype.slice.call(root.querySelectorAll('*'));
+  return all.filter(function(el){
     const tag=el.tagName.toLowerCase();
     if(['input','select','textarea','svg','path','rect','circle','line','polyline','polygon','style','script','option'].indexOf(tag)>-1) return false;
+    /* 位于某个复合元素内部的后代，跳过，避免与父色条重复 */
+    if(el.parentElement && el.parentElement.closest(COMPOSITE_EL_SEL)) return false;
+    /* 复合容器本身直接收录（整条可改、可删） */
+    if(el.matches && el.matches(COMPOSITE_EL_SEL)) return true;
     const kids=Array.prototype.slice.call(el.children);
     if(kids.length && !kids.every(function(k){ const t=k.tagName.toLowerCase(); return t==='svg'||t==='img'; })) return false;
     return !!(el.textContent||'').trim() || !!el.querySelector('svg,img');
   });
 }
 function setElText(el,txt){
+  /* 复合元素：改写其中的文字 span（保留图标 span），保证色条结构不散 */
+  if(el.matches && el.matches(COMPOSITE_EL_SEL)){
+    const spans=Array.prototype.slice.call(el.querySelectorAll('span'));
+    if(spans.length){
+      const textSpan=spans.filter(function(sp){ return !sp.classList.contains('ico'); }).pop() || spans[spans.length-1];
+      textSpan.textContent=String(txt||'');
+      return;
+    }
+  }
   Array.prototype.slice.call(el.childNodes).forEach(function(n){ if(n.nodeType===3) n.remove(); });
   el.insertAdjacentText('afterbegin',String(txt||''));
 }
@@ -804,7 +820,14 @@ function hexOf(v,fallback){
   if(rgb) return '#'+[rgb[1],rgb[2],rgb[3]].map(x=>('0'+(+x).toString(16)).slice(-2)).join('');
   return fallback;
 }
-function elLabel(node,idx){ return (node?(node.textContent||'').trim().slice(0,14):'')||('元素 '+(idx+1)); }
+function elLabel(node,idx){
+  if(node && node.matches && node.matches(COMPOSITE_EL_SEL)){
+    const cls=node.className||'';
+    const kind=/info/.test(cls)?'信息':/success/.test(cls)?'成功':/warn/.test(cls)?'警告':/error/.test(cls)?'错误':'';
+    return (kind?kind+'色条 · ':'色条 · ')+((node.textContent||'').trim().slice(0,12));
+  }
+  return (node?(node.textContent||'').trim().slice(0,14):'')||('元素 '+(idx+1));
+}
 
 /* ============ 组件渲染 ============ */
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
