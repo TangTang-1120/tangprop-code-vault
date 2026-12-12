@@ -1295,25 +1295,8 @@ function addComp(type,at){
     const uiId=type.slice(3);
     const def=(window.UI_COMPONENTS||[]).find(x=>x.id===uiId);
     if(!def) return;
-    const parts=splitPreview(def.preview);
-    if(parts && parts.length>1){
-      snapshot();
-      const w=Math.min(480,Math.max(160,curSize.w-48));
-      const bx=at?Math.max(0,Math.round(at.x)):24;
-      let by=at?Math.max(0,Math.round(at.y)):nextY();
-      const made=parts.map(function(html,i){
-        const nc={id:uid(),type:'ui',uiId:uiId,uiSlice:i,props:{}};
-        nc.box={x:bx,y:by,w:w,h:40};
-        nc.autoH=true;
-        by+=60;
-        return nc;
-      });
-      comps.push.apply(comps,made);
-      selected=made[0].id;
-      renderCanvas(); renderProps(); save();
-      toast('已拆成 '+made.length+' 个独立组件，可分别拖动编辑');
-      return;
-    }
+    /* 默认作为「一个完整组件」添加；需要拆成独立项时，点画布工具栏的拆分按钮显式触发。
+       之前这里一添加就自动拆，导致再点「拆分」重复拆、组件数翻倍、看起来像「删一个全没了」。 */
     c={id:uid(),type:'ui',uiId:uiId,props:{}};
   }else{
     const def=LIB.flatMap(g=>g.items).find(x=>x.t===type);
@@ -1355,7 +1338,7 @@ function handleAct(act,id){
     const made=parts.map(function(html,k){
       const nc=JSON.parse(JSON.stringify(c0));
       nc.id=uid(); nc.uiSlice=k; nc.elOverrides={}; delete nc.lock;
-      nc.box={x:c0.box.x,y:c0.box.y+k*60,w:c0.box.w,h:40};
+      nc.box={x:c0.box.x,y:c0.box.y+k*72,w:c0.box.w,h:52};
       nc.autoH=true;
       return nc;
     });
