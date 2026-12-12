@@ -626,10 +626,17 @@ const LS='tangprop_modules_v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ============ 组件库：折叠分组 + 卡片式样式预览 ============ */
-const LIB_OPEN_KEY='tangprop_modules_groups_v1';
+const LIB_OPEN_KEY='tangprop_modules_groups_v2';
+/* 全部控件默认展开：让 86 个 UI 控件 + 21 个基础控件一进来就全部可见；
+   用户之后手动折叠/展开会记到 v2，下次按记忆恢复。v2 key 让旧缓存(v1 只展开基础字段)失效一次。 */
+function allGroupNames(){
+  const names=LIB.map(g=>g.group);
+  (window.UI_COMPONENTS||[]).forEach(c=>{ if(c.cat && names.indexOf('UI · '+c.cat)<0) names.push('UI · '+c.cat); });
+  return names;
+}
 let openGroups=(()=>{
   try{ const v=JSON.parse(localStorage.getItem(LIB_OPEN_KEY)); if(Array.isArray(v)) return new Set(v); }catch(e){}
-  return new Set(['基础字段']);
+  return new Set(allGroupNames());
 })();
 function saveOpenGroups(){ try{ localStorage.setItem(LIB_OPEN_KEY, JSON.stringify([...openGroups])); }catch(e){} }
 
