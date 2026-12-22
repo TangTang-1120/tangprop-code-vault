@@ -1241,7 +1241,7 @@ const SEED_TEMPLATES = [
 }
 ];
 
-const DEFAULT_CATS = ["网站","组件","仪表盘","落地页","工具函数","动画效果","移动端","UI 控件","其他"];
+const DEFAULT_CATS = ["原创作品","网站","组件","仪表盘","落地页","工具函数","动画效果","移动端","UI 控件","其他"];
 const DELISTED_CATS = ["文字动画","UI组件","微交互","背景特效","Pro组件","Pro区块","Pro应用UI","Pro模板","Agent Kit"];
 
 /* =========================================================
@@ -1314,6 +1314,7 @@ function load(){
   // 保留用户自建分类（模板里出现但默认列表里没有的）
   templates.forEach(t=>{ if(t.category && !categories.includes(t.category)) categories.push(t.category); });
   if(!categories.includes("UI 控件")) categories.push("UI 控件");
+  if(!categories.includes("原创作品")) categories.unshift("原创作品");
 }
 function save(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
@@ -1507,7 +1508,7 @@ function render(){
     const tip = document.createElement("div");
     tip.className = "empty-card";
     tip.style.gridColumn = "1/-1";
-    tip.innerHTML = `<div class="big">🔍</div><strong>没有匹配「${esc(kw)}」的模板</strong>`;
+    tip.innerHTML = kw ? `<div class="big">🔍</div><strong>没有匹配「${esc(kw)}」的模板</strong>` : `<div class="big">📂</div><strong>「${esc(activeCat)}」还没有内容</strong><span style="font-size:13px">原创作品上架后，会显示在这里</span>`;
     grid.appendChild(tip);
   }
 }
