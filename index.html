@@ -748,6 +748,7 @@ body.dark .card-code.ui-thumb{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 
 <script src="assets/ui-components.js"></script>
 <script src="assets/ui-extra.js"></script>
+<script src="assets/rb-seed.js"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -760,7 +761,7 @@ const STORAGE_KEY = "codevault_v1";
 const CAT_KEY = "codevault_cats_v1";
 
 /* ---------- 预置种子模板（首次访问自动注入一次，删除后不复活） ---------- */
-const SEED_KEY = "codevault_seeded_v28";
+const SEED_KEY = "codevault_seeded_v29";
 const SEED_TEMPLATES = [
   {
     id: "vulk-yardops-20261210",
@@ -1241,7 +1242,7 @@ const SEED_TEMPLATES = [
 }
 ];
 
-const DEFAULT_CATS = ["网站","组件","仪表盘","落地页","工具函数","动画效果","移动端","UI 控件","其他"];
+const DEFAULT_CATS = ["网站","组件","仪表盘","落地页","工具函数","动画效果","移动端","UI 控件","其他","文字动画","UI组件","微交互","背景特效","Pro组件","Pro区块","Pro应用UI","Pro模板","Agent Kit"];
 
 /* =========================================================
    UI 控件库 → 直接作为「模板」进库（不再是另一个 tab）
@@ -1333,6 +1334,17 @@ function seedTemplates(){
         changed = true;
       }
     });
+    // 批量注入 React Bits 目录（独立文件，用 Set 去重，避免 O(n²) 卡顿）
+    const rb = window.RB_SEED || [];
+    if(rb.length){
+      const ids = new Set(templates.map(t=>t.id));
+      rb.forEach(s=>{
+        if(ids.has(s.id)) return;
+        templates.push({...s});
+        ids.add(s.id);
+        changed = true;
+      });
+    }
     localStorage.setItem(SEED_KEY, "1");
     if(changed) save();
   }catch(e){}
@@ -1529,7 +1541,7 @@ function makeCard(t, idx){
     : `${t.video
         ? `<video class="card-thumb" src="${esc(t.video)}" autoplay muted loop playsinline preload="auto"></video><span class="card-thumb-cap">动态预览</span>`
         : t.thumb
-        ? `<img class="card-thumb" src="${esc(t.thumb)}" alt="${esc(t.title)}"><span class="card-thumb-cap">效果预览</span>`
+        ? `<img class="card-thumb" loading="lazy" decoding="async" src="${esc(t.thumb)}" alt="${esc(t.title)}"><span class="card-thumb-cap">效果预览</span>`
         : `<pre><code>${hlCodePreview(t.code||"", t.language)}</code></pre>`}
        <span class="lang-badge">${esc(t.language||"代码")}</span>`;
   card.innerHTML = `
